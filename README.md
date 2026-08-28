@@ -4,11 +4,11 @@ Local MVP for evidence-driven MSME delayed-payment investigation and recovery pl
 
 ## Run
 
-`cd backend; python -m pip install -r requirements.txt; uvicorn main:app --reload`
+`cd backend; python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -r requirements.txt; .\.venv\Scripts\python.exe -m uvicorn main:app --reload`
 
 In a second terminal: `cd frontend; npm install; npm run dev`.
 
-Run `pytest tests/unit` from `backend` with `PYTHONPATH=.`. The UI is at `http://localhost:5173`; API docs are at `http://localhost:8000/docs`.
+Run `$env:PYTHONPATH='backend'; .\backend\.venv\Scripts\python.exe -m pytest tests\unit` from the project root. The UI is at `http://localhost:5173`; API docs are at `http://localhost:8000/docs`.
 
 ## Safety
 
