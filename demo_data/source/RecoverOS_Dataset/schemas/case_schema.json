@@ -1,0 +1,14 @@
+{
+  "case_id": "string, e.g. REC-2001",
+  "documents": {
+    "invoice.pdf": "invoice document",
+    "contract.pdf": "governing supply agreement (may be intentionally absent in some cases)",
+    "purchase_order.pdf": "buyer-approved PO",
+    "delivery_proof.pdf": "goods receipt / delivery note",
+    "payments.csv": "ledger of remittances, may be empty or messy",
+    "credit_notes.csv": "optional; commercial/quality credit notes with status field",
+    "communications/*.txt": "chronological email/call thread",
+    "disputes/*": "optional; formal dispute or claim documents"
+  },
+  "ground_truth.json": "answer key, never shown to investigating agents"
+}

@@ -1,0 +1,16 @@
+From: receivables@abccomponents.com
+To: accounts@xyzmanufacturing.com
+Date: 23 July 2026
+Subject: RE: Invoice INV-20099 -- Payment Terms
+
+Hello,
+
+We are checking our records for a signed agreement covering this account's
+payment terms and will revert. In the meantime, the invoice reflects our
+standard Net 60 terms.
+
+Regards,
+Receivables Team, ABC Components
+
+[NOTE: No contract.pdf or master supply agreement is present in this case
+file for either PO-20099 or the broader account relationship.]

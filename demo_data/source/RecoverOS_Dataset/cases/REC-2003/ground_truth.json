@@ -1,0 +1,33 @@
+{
+  "case_id": "REC-2003",
+  "primary_category": "INVALID_DEDUCTION",
+  "secondary_categories": [
+    "LATE_DELIVERY"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 900000,
+  "verified_outstanding": 100000,
+  "customer_claim": {
+    "type": "late_delivery_penalty",
+    "amount": 100000
+  },
+  "claim_valid": false,
+  "actual_reason": "INVALID_DEDUCTION",
+  "recommended_action": "NEGOTIATE",
+  "evidence": [
+    {
+      "document": "contract.pdf",
+      "fact": "Penalty applies only if delay exceeds 7 calendar days"
+    },
+    {
+      "document": "delivery_proof.pdf",
+      "fact": "Actual delay was 2 calendar days"
+    },
+    {
+      "document": "payments.csv",
+      "fact": "Customer paid Rs.9,00,000, withholding Rs.1,00,000 penalty"
+    }
+  ],
+  "confidence": "HIGH",
+  "notes": "Deduction has no contractual basis since the 2-day delay is below the 7-day penalty threshold. Full Rs.1,00,000 is recoverable."
+}

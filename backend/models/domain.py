@@ -1,5 +1,5 @@
 from __future__ import annotations
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Literal
@@ -24,7 +24,7 @@ class VerificationResult(BaseModel):
 class Recommendation(BaseModel):
     action: str; rationale: str; confidence: float; requires_human_approval: bool=True
 class TimelineEvent(BaseModel):
-    agent: str; status: str; message: str; at: datetime=Field(default_factory=datetime.utcnow)
+    agent: str; status: str; message: str; at: datetime=Field(default_factory=lambda: datetime.now(timezone.utc))
 class CaseState(BaseModel):
     case_id: str; customer: str; invoice: Invoice|None=None; contract: ContractTerms|None=None; payments: list[Payment]=Field(default_factory=list); credit_notes: list[CreditNote]=Field(default_factory=list)
     documents: list[dict]=Field(default_factory=list); evidence: list[Evidence]=Field(default_factory=list); disputes: list[str]=Field(default_factory=list); agent_findings: dict[str, dict]=Field(default_factory=dict)

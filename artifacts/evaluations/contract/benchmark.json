@@ -1,0 +1,145 @@
+{
+  "agent": "Contract Intelligence Agent",
+  "dev_case_ids": [
+    "REC-2001",
+    "REC-2002",
+    "REC-2003",
+    "REC-2004",
+    "REC-2005",
+    "REC-2006",
+    "REC-2008",
+    "REC-2010"
+  ],
+  "holdout_case_ids": [
+    "REC-2007",
+    "REC-2009"
+  ],
+  "cases": [
+    {
+      "case_id": "REC-2001",
+      "split": "dev",
+      "expected_clause_count": 7,
+      "retrieved_clause_count": 7,
+      "interpretation_checks": 7,
+      "interpretation_matches": 7,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 7,
+      "citation_valid": 7
+    },
+    {
+      "case_id": "REC-2002",
+      "split": "dev",
+      "expected_clause_count": 2,
+      "retrieved_clause_count": 2,
+      "interpretation_checks": 2,
+      "interpretation_matches": 2,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 2,
+      "citation_valid": 2
+    },
+    {
+      "case_id": "REC-2003",
+      "split": "dev",
+      "expected_clause_count": 4,
+      "retrieved_clause_count": 4,
+      "interpretation_checks": 4,
+      "interpretation_matches": 4,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 4,
+      "citation_valid": 4
+    },
+    {
+      "case_id": "REC-2004",
+      "split": "dev",
+      "expected_clause_count": 3,
+      "retrieved_clause_count": 3,
+      "interpretation_checks": 3,
+      "interpretation_matches": 3,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 3,
+      "citation_valid": 3
+    },
+    {
+      "case_id": "REC-2005",
+      "split": "dev",
+      "expected_clause_count": 1,
+      "retrieved_clause_count": 1,
+      "interpretation_checks": 1,
+      "interpretation_matches": 1,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 1,
+      "citation_valid": 1
+    },
+    {
+      "case_id": "REC-2006",
+      "split": "dev",
+      "expected_clause_count": 3,
+      "retrieved_clause_count": 3,
+      "interpretation_checks": 3,
+      "interpretation_matches": 3,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 4,
+      "citation_valid": 4
+    },
+    {
+      "case_id": "REC-2008",
+      "split": "dev",
+      "expected_clause_count": 1,
+      "retrieved_clause_count": 1,
+      "interpretation_checks": 1,
+      "interpretation_matches": 1,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 1,
+      "citation_valid": 1
+    },
+    {
+      "case_id": "REC-2010",
+      "split": "dev",
+      "expected_clause_count": 2,
+      "retrieved_clause_count": 2,
+      "interpretation_checks": 2,
+      "interpretation_matches": 2,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 2,
+      "citation_valid": 2
+    },
+    {
+      "case_id": "REC-2007",
+      "split": "holdout",
+      "expected_clause_count": 3,
+      "retrieved_clause_count": 3,
+      "interpretation_checks": 3,
+      "interpretation_matches": 3,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 4,
+      "citation_valid": 4
+    },
+    {
+      "case_id": "REC-2009",
+      "split": "holdout",
+      "expected_clause_count": 0,
+      "retrieved_clause_count": 0,
+      "interpretation_checks": 0,
+      "interpretation_matches": 0,
+      "scenario_match": true,
+      "missing_contract_match": true,
+      "citation_total": 0,
+      "citation_valid": 0
+    }
+  ],
+  "clause_retrieval_accuracy": 1.0,
+  "rule_interpretation_accuracy": 1.0,
+  "scenario_accuracy": 1.0,
+  "missing_contract_accuracy": 1.0,
+  "citation_accuracy": 1.0,
+  "unsupported_claim_rate": 0.0
+}

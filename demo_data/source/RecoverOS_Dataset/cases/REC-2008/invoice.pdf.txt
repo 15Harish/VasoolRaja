@@ -1,0 +1,19 @@
+INVOICE
+
+Invoice Number: INV-2008
+Invoice Date: 15 May 2026
+Due Date: 14 July 2026
+
+Seller: ABC Components Pvt Ltd
+Buyer: XYZ Manufacturing Pvt Ltd
+PO Number: PO-2008
+
+Line Items:
+  Item: Sensor Modules
+  Quantity: 2,000
+  Unit Price: ₹500
+  Total (excl. tax): ₹10,00,000
+  Tax (18% GST): ₹1,80,000
+  Grand Total: ₹11,80,000
+
+Payment Terms: Net 60

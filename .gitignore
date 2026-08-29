@@ -3,5 +3,9 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .venv/
+.verify-venv/
+backend/var/
 dist/
+*.tsbuildinfo
+supabase/.temp/
 *.pyc

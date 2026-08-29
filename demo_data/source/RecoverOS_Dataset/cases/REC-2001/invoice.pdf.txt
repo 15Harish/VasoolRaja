@@ -1,0 +1,25 @@
+INVOICE
+
+Invoice Number: INV-20011
+Invoice Date: 05 April 2026
+Due Date: 04 June 2026
+
+Seller: ABC Components Pvt Ltd
+Buyer: XYZ Manufacturing Pvt Ltd
+
+PO Number: PO-20011
+
+Line Items:
+  Item: Precision Bearings
+  Quantity: 1,000
+  Unit Price: ₹1,000
+  Tax (18% GST): ₹1,80,000
+  Total Amount: ₹11,80,000
+
+Base Amount (excl. tax): ₹10,00,000
+Payment Terms: Net 60
+
+Bank Details:
+  Account: ABC Components Pvt Ltd
+  IFSC: HDFC0001234
+  Account No: 50100123456789

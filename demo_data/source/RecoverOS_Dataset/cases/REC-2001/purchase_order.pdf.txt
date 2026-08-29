@@ -1,0 +1,14 @@
+PURCHASE ORDER
+
+PO Number: PO-20011
+PO Date: 20 March 2026
+Buyer: XYZ Manufacturing Pvt Ltd
+Seller: ABC Components Pvt Ltd
+
+Item: Precision Bearings
+Quantity: 1,000
+Unit Price: ₹1,000
+Approved Value (excl. tax): ₹10,00,000
+
+Requested Delivery Date: 01 April 2026
+Authorized By: Procurement Dept, XYZ Manufacturing

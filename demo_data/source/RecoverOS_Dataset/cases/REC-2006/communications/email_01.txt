@@ -1,0 +1,13 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 12 July 2026
+Subject: Credit Notes Against INV-20066
+
+Hello,
+
+Please note we are applying both CN-001 (Rs.50,000, damaged units) and
+CN-002 (Rs.25,000, commercial discount) as deductions against invoice
+INV-20066, totaling Rs.75,000. We will remit the balance shortly.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

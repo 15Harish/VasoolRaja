@@ -1,0 +1,9 @@
+PURCHASE ORDER
+
+PO Number: PO-20033
+PO Date: 20 May 2026
+Item: Hydraulic Cylinders
+Quantity: 500
+Unit Price: ₹2,000
+Approved Value (excl. tax): ₹10,00,000
+Requested Delivery Date: 10 June 2026

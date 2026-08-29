@@ -1,0 +1,145 @@
+{
+  "agent": "Evidence Agent",
+  "dev_case_ids": [
+    "REC-2001",
+    "REC-2002",
+    "REC-2003",
+    "REC-2004",
+    "REC-2005",
+    "REC-2006",
+    "REC-2008",
+    "REC-2010"
+  ],
+  "holdout_case_ids": [
+    "REC-2007",
+    "REC-2009"
+  ],
+  "cases": [
+    {
+      "case_id": "REC-2001",
+      "split": "dev",
+      "expected_signal": "supported",
+      "signal_match": true,
+      "supported_claims_total": 25,
+      "supported_claims_linked": 25,
+      "evidence_links_total": 26,
+      "evidence_links_valid": 26,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2002",
+      "split": "dev",
+      "expected_signal": "cross_document_conflict",
+      "signal_match": true,
+      "supported_claims_total": 14,
+      "supported_claims_linked": 14,
+      "evidence_links_total": 16,
+      "evidence_links_valid": 16,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2003",
+      "split": "dev",
+      "expected_signal": "cross_document_conflict",
+      "signal_match": true,
+      "supported_claims_total": 30,
+      "supported_claims_linked": 30,
+      "evidence_links_total": 35,
+      "evidence_links_valid": 35,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2004",
+      "split": "dev",
+      "expected_signal": "late_delivery_supported",
+      "signal_match": true,
+      "supported_claims_total": 23,
+      "supported_claims_linked": 23,
+      "evidence_links_total": 27,
+      "evidence_links_valid": 27,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2005",
+      "split": "dev",
+      "expected_signal": "contradicted_payment",
+      "signal_match": true,
+      "supported_claims_total": 11,
+      "supported_claims_linked": 11,
+      "evidence_links_total": 14,
+      "evidence_links_valid": 14,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2006",
+      "split": "dev",
+      "expected_signal": "contradicted_credit",
+      "signal_match": true,
+      "supported_claims_total": 25,
+      "supported_claims_linked": 25,
+      "evidence_links_total": 28,
+      "evidence_links_valid": 28,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2008",
+      "split": "dev",
+      "expected_signal": "ambiguous_payment",
+      "signal_match": true,
+      "supported_claims_total": 10,
+      "supported_claims_linked": 10,
+      "evidence_links_total": 12,
+      "evidence_links_valid": 12,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2010",
+      "split": "dev",
+      "expected_signal": "contradicted_credit",
+      "signal_match": true,
+      "supported_claims_total": 14,
+      "supported_claims_linked": 14,
+      "evidence_links_total": 16,
+      "evidence_links_valid": 16,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2007",
+      "split": "holdout",
+      "expected_signal": "cross_document_conflict",
+      "signal_match": true,
+      "supported_claims_total": 32,
+      "supported_claims_linked": 32,
+      "evidence_links_total": 38,
+      "evidence_links_valid": 38,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    },
+    {
+      "case_id": "REC-2009",
+      "split": "holdout",
+      "expected_signal": "missing_contract",
+      "signal_match": true,
+      "supported_claims_total": 12,
+      "supported_claims_linked": 12,
+      "evidence_links_total": 13,
+      "evidence_links_valid": 13,
+      "missing_evidence_match": true,
+      "cross_document_match": true
+    }
+  ],
+  "evidence_support_accuracy": 1.0,
+  "contradiction_detection_accuracy": 1.0,
+  "missing_evidence_accuracy": 1.0,
+  "cross_document_accuracy": 1.0,
+  "evidence_link_accuracy": 1.0,
+  "unsupported_claim_rate": 0.0
+}

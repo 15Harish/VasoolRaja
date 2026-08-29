@@ -1,0 +1,16 @@
+SUPPLY AGREEMENT
+
+Parties: ABC Components Pvt Ltd ("Seller") and XYZ Manufacturing Pvt Ltd ("Buyer")
+Contract Reference: CONTRACT-2002
+
+PRICING
+Unit pricing for all orders shall follow the rate card agreed in Annexure A
+and confirmed on the corresponding Purchase Order. Any deviation from the
+PO-approved unit price requires a signed change order from the Buyer's
+procurement department prior to invoicing.
+
+PAYMENT TERMS
+Net 60 from invoice date.
+
+DISPUTE WINDOW
+Pricing discrepancies must be raised within 15 calendar days of invoice date.

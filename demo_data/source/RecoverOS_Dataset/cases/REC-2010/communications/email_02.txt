@@ -1,0 +1,16 @@
+From: receivables@abccomponents.com
+To: accounts@xyzmanufacturing.com
+Date: 24 July 2026
+Subject: RE: Credit Note Against INV-201010
+
+Hello,
+
+CONTRACT-2010's validity period ended 30 June 2026, and invoice
+INV-201010 was issued 15 July 2026 -- after that date. As no renewal
+addendum has been signed, the credit note clause you have cited does not
+apply to this invoice. We note that the PO itself was raised on 20 June,
+within the original window, and are reviewing internally whether that
+affects our position; we will confirm shortly.
+
+Regards,
+Receivables Team, ABC Components

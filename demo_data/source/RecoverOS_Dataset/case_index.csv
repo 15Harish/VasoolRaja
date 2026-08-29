@@ -1,0 +1,11 @@
+case_id,primary_category,secondary_categories,invoice_amount,actual_paid,verified_outstanding,confidence,description
+REC-2001,NO_PAYMENT,,"10,00,000",0,1000000,HIGH,Clean baseline / control case
+REC-2002,INVOICE_MISMATCH,WRONG_PRICE,"10,00,000",0,800000,MEDIUM,"PO vs invoice price mismatch, 25%+"
+REC-2003,INVALID_DEDUCTION,LATE_DELIVERY,"10,00,000",900000,100000,HIGH,Deduction below contract threshold
+REC-2004,VALID_DEDUCTION,LATE_DELIVERY,"10,00,000",960000,0,HIGH,"Deduction correctly calculated, threshold exceeded"
+REC-2005,PARTIAL_PAYMENT,"PAYMENT_NOT_RECONCILED,AMBIGUOUS_PAYMENT","10,00,000",300000 confirmed,385000 best estimate,MEDIUM,Messy multi-transaction reconciliation
+REC-2006,DAMAGED_GOODS,"UNSUPPORTED_CREDIT_NOTE,PARTIAL_DELIVERY","10,00,000",925000,50000,HIGH,Pending vs approved credit notes conflated
+REC-2007,CONTRADICTORY_CLAIMS,INVALID_DEDUCTION,"10,00,000",400000,600000,HIGH,Maximum contradiction density (flagship case)
+REC-2008,DUPLICATE_PAYMENT,"WRONG_BANK_REFERENCE,AMBIGUOUS_PAYMENT","10,00,000",500000 confirmed,500000 or 0 (ambiguous),LOW,Unreferenced duplicate-amount payment
+REC-2009,MISSING_DOCUMENT,"INSUFFICIENT_EVIDENCE,PAYMENT_TERM_MISMATCH","10,00,000",0,unverified,LOW,No contract on file; abstain/escalate test
+REC-2010,CONTRACT_EXPIRY,UNSUPPORTED_CREDIT_NOTE,"10,00,000",940000,60000,MEDIUM,Expired contract + PO-timing wrinkle

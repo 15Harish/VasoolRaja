@@ -1,0 +1,14 @@
+From: receivables@abccomponents.com
+To: accounts@xyzmanufacturing.com
+Date: 06 August 2026
+Subject: RE: Deduction on Invoice INV-20033
+
+Hello,
+
+Per our delivery record and the terms of CONTRACT-2003, the delay on
+PO-20033 was 2 calendar days, well within the 7-day threshold required
+for any penalty to apply. We are unable to accept this deduction and
+request the balance of Rs.1,00,000 be remitted.
+
+Regards,
+Receivables Team, ABC Components

@@ -1,0 +1,34 @@
+{
+  "case_id": "REC-2006",
+  "primary_category": "DAMAGED_GOODS",
+  "secondary_categories": [
+    "UNSUPPORTED_CREDIT_NOTE",
+    "PARTIAL_DELIVERY"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 925000,
+  "verified_outstanding": 50000,
+  "customer_claim": {
+    "type": "credit_note_deduction",
+    "amount": 75000
+  },
+  "claim_valid": "partial",
+  "actual_reason": "UNSUPPORTED_CREDIT_NOTE",
+  "recommended_action": "NEGOTIATE",
+  "evidence": [
+    {
+      "document": "credit_notes.csv",
+      "fact": "CN-001 (Rs.50,000) status PENDING; CN-002 (Rs.25,000) status APPROVED"
+    },
+    {
+      "document": "contract.pdf",
+      "fact": "Only APPROVED credit notes are deductible; PENDING ones are not"
+    },
+    {
+      "document": "payments.csv",
+      "fact": "Customer deducted the full Rs.75,000 (both credit notes) despite CN-001 being unapproved"
+    }
+  ],
+  "confidence": "HIGH",
+  "notes": "The Rs.25,000 approved credit note deduction is valid. The Rs.50,000 deduction against the still-pending credit note is not yet supported and remains recoverable until CN-001 is formally approved or rejected."
+}

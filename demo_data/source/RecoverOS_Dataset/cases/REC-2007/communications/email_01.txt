@@ -1,0 +1,13 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 25 July 2026
+Subject: Deduction on Invoice INV-20077
+
+Hello,
+
+Delivery against PO-20077 was significantly delayed -- our records show a
+10-day delay. We are deducting Rs.1,00,000 as a late delivery penalty and
+will remit the balance.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

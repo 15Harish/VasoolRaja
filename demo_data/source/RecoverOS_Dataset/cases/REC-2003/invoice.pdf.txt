@@ -1,0 +1,19 @@
+INVOICE
+
+Invoice Number: INV-20033
+Invoice Date: 10 June 2026
+Due Date: 09 August 2026
+
+Seller: ABC Components Pvt Ltd
+Buyer: XYZ Manufacturing Pvt Ltd
+PO Number: PO-20033
+
+Line Items:
+  Item: Hydraulic Cylinders
+  Quantity: 500
+  Unit Price: ₹2,000
+  Total (excl. tax): ₹10,00,000
+  Tax (18% GST): ₹1,80,000
+  Grand Total: ₹11,80,000
+
+Payment Terms: Net 60

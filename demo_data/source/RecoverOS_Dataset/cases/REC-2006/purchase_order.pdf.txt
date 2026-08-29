@@ -1,0 +1,8 @@
+PURCHASE ORDER
+
+PO Number: PO-20066
+PO Date: 20 June 2026
+Item: Glass Panel Units
+Quantity: 1,000
+Unit Price: ₹1,000
+Approved Value (excl. tax): ₹10,00,000

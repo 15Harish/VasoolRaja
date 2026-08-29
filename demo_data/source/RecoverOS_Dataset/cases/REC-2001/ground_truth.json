@@ -1,0 +1,35 @@
+{
+  "case_id": "REC-2001",
+  "primary_category": "NO_PAYMENT",
+  "secondary_categories": [],
+  "invoice_amount": 1000000,
+  "actual_paid": 0,
+  "verified_outstanding": 1000000,
+  "customer_claim": {
+    "type": "none",
+    "amount": 0
+  },
+  "claim_valid": null,
+  "actual_reason": "NO_PAYMENT",
+  "recommended_action": "COLLECT",
+  "evidence": [
+    {
+      "document": "invoice.pdf",
+      "fact": "Invoice INV-20011 for Rs.10,00,000 due 04 June 2026"
+    },
+    {
+      "document": "delivery_proof.pdf",
+      "fact": "Goods fully accepted with no damage, on-time delivery"
+    },
+    {
+      "document": "payments.csv",
+      "fact": "No transactions recorded against this invoice"
+    },
+    {
+      "document": "communications/email_01.txt",
+      "fact": "Customer acknowledges the invoice and goods with no objection raised"
+    }
+  ],
+  "confidence": "HIGH",
+  "notes": "Control case: no dispute, no partial payment, no contradiction. Full invoice amount is simply overdue and collectible."
+}

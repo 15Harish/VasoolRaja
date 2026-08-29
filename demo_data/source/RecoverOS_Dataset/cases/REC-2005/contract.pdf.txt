@@ -1,0 +1,12 @@
+SUPPLY AGREEMENT
+Contract Reference: CONTRACT-2005
+
+PAYMENT TERMS
+Net 60 from invoice date. Buyer may remit payment in installments;
+each remittance should reference the corresponding invoice number.
+
+RECONCILIATION
+Where a remittance does not reference an invoice number, Seller shall
+reconcile by matching date proximity and amount against outstanding
+invoices, and shall note the reconciliation as inferred rather than
+confirmed.

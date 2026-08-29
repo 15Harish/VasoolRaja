@@ -1,0 +1,14 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 15 February 2026
+Subject: Discrepancy on Invoice INV-20022
+
+Hello,
+
+We have reviewed invoice INV-20022 against our PO-20022. The PO was
+approved at Rs.800 per unit, but the invoice reflects Rs.1,000 per unit --
+a 25% increase. We have no record of any approved change order for this
+price revision. Please clarify before we can process payment.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

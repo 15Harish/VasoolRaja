@@ -1,0 +1,24 @@
+SUPPLY AGREEMENT
+
+Parties: ABC Components Pvt Ltd ("Seller") and XYZ Manufacturing Pvt Ltd ("Buyer")
+Effective Date: 01 January 2026
+Contract Reference: CONTRACT-2001
+
+PAYMENT TERMS
+Payment is due within 60 calendar days of invoice date (Net 60).
+
+LATE DELIVERY
+A penalty of 2% of order value shall apply only where delivery is delayed
+by more than 7 calendar days beyond the agreed delivery date.
+
+QUALITY ACCEPTANCE
+Buyer must raise any quality objection in writing within 10 business days
+of delivery, failing which goods are deemed accepted.
+
+DISPUTE WINDOW
+Any dispute regarding invoice amount must be raised within 15 calendar
+days of invoice date.
+
+JURISDICTION
+This agreement is governed by the laws of India, with disputes subject to
+the courts of Chennai.

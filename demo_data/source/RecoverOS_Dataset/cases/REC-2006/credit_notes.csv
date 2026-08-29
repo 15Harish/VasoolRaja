@@ -1,0 +1,3 @@
+credit_note_id,date,invoice_reference,amount,reason,status
+CN-001,2026-07-10,INV-20066,50000,Quality adjustment - 50 damaged units,PENDING
+CN-002,2026-07-11,INV-20066,25000,Commercial discount,APPROVED

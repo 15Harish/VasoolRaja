@@ -1,0 +1,34 @@
+{
+  "case_id": "REC-2002",
+  "primary_category": "INVOICE_MISMATCH",
+  "secondary_categories": [
+    "WRONG_PRICE"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 0,
+  "po_approved_value": 800000,
+  "verified_outstanding": 800000,
+  "customer_claim": {
+    "type": "pricing_discrepancy",
+    "amount": 200000
+  },
+  "claim_valid": true,
+  "actual_reason": "INVOICE_MISMATCH",
+  "recommended_action": "REQUEST_MORE_EVIDENCE",
+  "evidence": [
+    {
+      "document": "purchase_order.pdf",
+      "fact": "PO-20022 approved at Rs.800/unit x 1,000 units = Rs.8,00,000, no amendment on file"
+    },
+    {
+      "document": "invoice.pdf",
+      "fact": "Invoice INV-20022 billed at Rs.1,000/unit x 1,000 units = Rs.10,00,000"
+    },
+    {
+      "document": "communications/email_01.txt",
+      "fact": "Customer disputes the price increase and requests supporting documentation"
+    }
+  ],
+  "confidence": "MEDIUM",
+  "notes": "Recoverable amount should be capped at the PO-approved value (Rs.8,00,000) unless a valid change order surfaces. Seller has not yet produced justification for the higher price."
+}

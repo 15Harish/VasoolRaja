@@ -1,0 +1,36 @@
+{
+  "case_id": "REC-2008",
+  "primary_category": "DUPLICATE_PAYMENT",
+  "secondary_categories": [
+    "WRONG_BANK_REFERENCE",
+    "AMBIGUOUS_PAYMENT"
+  ],
+  "invoice_amount": 1000000,
+  "confirmed_paid": 500000,
+  "possible_additional_paid": 500000,
+  "verified_outstanding_confirmed": 500000,
+  "verified_outstanding_if_both_apply": 0,
+  "customer_claim": {
+    "type": "none",
+    "amount": 0
+  },
+  "claim_valid": null,
+  "actual_reason": "AMBIGUOUS_PAYMENT",
+  "recommended_action": "REQUEST_MORE_EVIDENCE",
+  "evidence": [
+    {
+      "document": "payments.csv",
+      "fact": "TX-8001 (Rs.5,00,000) explicitly references INV-2008"
+    },
+    {
+      "document": "payments.csv",
+      "fact": "TX-8002 (Rs.5,00,000), one day later, has no invoice reference and a different UTR"
+    },
+    {
+      "document": "communications/email_01.txt",
+      "fact": "Customer email is generic and does not clarify which invoice(s) TX-8002 relates to"
+    }
+  ],
+  "confidence": "LOW",
+  "notes": "TX-8002 cannot be confidently attributed to this invoice from available evidence -- it may be a duplicate remittance for INV-2008 or a legitimate payment against an unrelated invoice of the same amount. Do not assume either way; escalate for confirmation before closing the case."
+}

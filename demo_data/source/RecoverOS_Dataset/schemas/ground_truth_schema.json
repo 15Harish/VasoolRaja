@@ -1,0 +1,18 @@
+{
+  "case_id": "string",
+  "primary_category": "string, one value from the failure-mode taxonomy",
+  "secondary_categories": "array of strings, additional taxonomy tags",
+  "invoice_amount": "number",
+  "actual_paid": "number",
+  "verified_outstanding": "number or string describing an unresolved range",
+  "customer_claim": {
+    "type": "string",
+    "amount": "number"
+  },
+  "claim_valid": "boolean | 'partial' | null | 'UNKNOWN'",
+  "actual_reason": "string, taxonomy enum",
+  "recommended_action": "one of COLLECT | NEGOTIATE | ESCALATE | WRITE_OFF | REQUEST_MORE_EVIDENCE",
+  "evidence": "array of {document, fact}",
+  "confidence": "HIGH | MEDIUM | LOW",
+  "notes": "free text rationale, human-readable"
+}

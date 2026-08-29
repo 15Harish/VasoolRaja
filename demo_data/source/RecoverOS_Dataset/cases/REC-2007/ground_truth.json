@@ -1,0 +1,37 @@
+{
+  "case_id": "REC-2007",
+  "primary_category": "CONTRADICTORY_CLAIMS",
+  "secondary_categories": [
+    "INVALID_DEDUCTION"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 400000,
+  "verified_outstanding": 600000,
+  "customer_claim": {
+    "type": "late_delivery_penalty",
+    "amount": 100000
+  },
+  "claim_valid": false,
+  "actual_reason": "INVALID_DEDUCTION",
+  "recommended_action": "NEGOTIATE",
+  "evidence": [
+    {
+      "document": "communications/email_01.txt",
+      "fact": "Customer initially claims a 10-day delivery delay"
+    },
+    {
+      "document": "delivery_proof.pdf",
+      "fact": "Delivery record shows the actual delay was only 3 calendar days"
+    },
+    {
+      "document": "contract.pdf",
+      "fact": "Penalty threshold requires a delay exceeding 7 days; even the true 3-day delay does not qualify"
+    },
+    {
+      "document": "communications/email_03.txt",
+      "fact": "Customer later claims a verbal agreement with sales, with no written confirmation anywhere on file"
+    }
+  ],
+  "confidence": "HIGH",
+  "notes": "Three independent contradictions stack against the customer's claim: overstated delay, delay below contractual threshold even if accurate, and an unsubstantiated verbal-approval claim. Rs.6,00,000 remains recoverable (Rs.10,00,000 invoice minus Rs.4,00,000 paid)."
+}

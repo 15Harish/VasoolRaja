@@ -1,0 +1,112 @@
+{
+  "agent": "Document Intelligence Agent",
+  "dev_case_ids": [
+    "REC-2001",
+    "REC-2002",
+    "REC-2003",
+    "REC-2004",
+    "REC-2005",
+    "REC-2006",
+    "REC-2008",
+    "REC-2010"
+  ],
+  "holdout_case_ids": [
+    "REC-2007",
+    "REC-2009"
+  ],
+  "cases": [
+    {
+      "case_id": "REC-2001",
+      "split": "dev",
+      "document_count": 6,
+      "invoice_principal_match": true,
+      "citation_total": 47,
+      "citation_valid": 47,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2002",
+      "split": "dev",
+      "document_count": 6,
+      "invoice_principal_match": true,
+      "citation_total": 36,
+      "citation_valid": 36,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2003",
+      "split": "dev",
+      "document_count": 8,
+      "invoice_principal_match": true,
+      "citation_total": 54,
+      "citation_valid": 54,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2004",
+      "split": "dev",
+      "document_count": 7,
+      "invoice_principal_match": true,
+      "citation_total": 47,
+      "citation_valid": 47,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2005",
+      "split": "dev",
+      "document_count": 6,
+      "invoice_principal_match": true,
+      "citation_total": 28,
+      "citation_valid": 28,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2006",
+      "split": "dev",
+      "document_count": 8,
+      "invoice_principal_match": true,
+      "citation_total": 45,
+      "citation_valid": 45,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2008",
+      "split": "dev",
+      "document_count": 5,
+      "invoice_principal_match": true,
+      "citation_total": 24,
+      "citation_valid": 24,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2010",
+      "split": "dev",
+      "document_count": 8,
+      "invoice_principal_match": true,
+      "citation_total": 37,
+      "citation_valid": 37,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2007",
+      "split": "holdout",
+      "document_count": 9,
+      "invoice_principal_match": true,
+      "citation_total": 60,
+      "citation_valid": 60,
+      "unsupported_claims": 0
+    },
+    {
+      "case_id": "REC-2009",
+      "split": "holdout",
+      "document_count": 6,
+      "invoice_principal_match": true,
+      "citation_total": 36,
+      "citation_valid": 36,
+      "unsupported_claims": 0
+    }
+  ],
+  "invoice_principal_accuracy": 1.0,
+  "citation_accuracy": 1.0,
+  "unsupported_claim_rate": 0.0
+}

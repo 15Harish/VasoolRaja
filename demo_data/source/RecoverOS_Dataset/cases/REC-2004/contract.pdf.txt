@@ -1,0 +1,14 @@
+SUPPLY AGREEMENT
+Contract Reference: CONTRACT-2004
+
+LATE DELIVERY
+A penalty of 2% of order value per week (or part thereof) shall apply for
+each week of delay beyond 7 calendar days from the agreed delivery date.
+Delays of 7 days or fewer attract no penalty.
+
+Example calculation: For a 15-day delay (i.e., 8 days beyond the 7-day
+threshold, rounding up to 2 weeks), the penalty is 2 x 2% = 4% of order
+value.
+
+PAYMENT TERMS
+Net 60 from invoice date.

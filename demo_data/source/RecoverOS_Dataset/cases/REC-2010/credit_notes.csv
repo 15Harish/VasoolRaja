@@ -1,0 +1,2 @@
+credit_note_id,date,invoice_reference,amount,reason,status
+CN-101,2026-07-20,INV-201010,60000,Commercial discount per CONTRACT-2010 credit note clause,CUSTOMER-ISSUED

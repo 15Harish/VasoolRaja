@@ -1,0 +1,37 @@
+{
+  "case_id": "REC-2004",
+  "primary_category": "VALID_DEDUCTION",
+  "secondary_categories": [
+    "LATE_DELIVERY"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 960000,
+  "verified_outstanding": 0,
+  "customer_claim": {
+    "type": "late_delivery_penalty",
+    "amount": 40000
+  },
+  "claim_valid": true,
+  "actual_reason": "VALID_DEDUCTION",
+  "recommended_action": "COLLECT",
+  "evidence": [
+    {
+      "document": "contract.pdf",
+      "fact": "2% penalty per week beyond 7-day grace period"
+    },
+    {
+      "document": "delivery_proof.pdf",
+      "fact": "Actual delay was 15 calendar days (8 days beyond grace period, rounds to 2 weeks)"
+    },
+    {
+      "document": "payments.csv",
+      "fact": "Customer paid Rs.9,60,000, deduction of Rs.40,000 matches correct penalty formula"
+    },
+    {
+      "document": "communications/email_02.txt",
+      "fact": "Seller confirms the penalty calculation is correct"
+    }
+  ],
+  "confidence": "HIGH",
+  "notes": "Deduction is contractually valid and correctly calculated. No further amount is recoverable on the deducted portion; the account is fully settled."
+}

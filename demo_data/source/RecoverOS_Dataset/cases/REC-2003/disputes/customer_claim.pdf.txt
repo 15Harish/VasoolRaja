@@ -1,0 +1,7 @@
+CUSTOMER DEDUCTION CLAIM
+
+Invoice Reference: INV-20033
+Claim Type: Late Delivery Penalty
+Claimed Amount: Rs.1,00,000
+Basis Cited: "Delivery was delayed"
+Supporting Document Attached: None

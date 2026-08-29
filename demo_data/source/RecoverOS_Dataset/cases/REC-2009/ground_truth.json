@@ -1,0 +1,34 @@
+{
+  "case_id": "REC-2009",
+  "primary_category": "MISSING_DOCUMENT",
+  "secondary_categories": [
+    "INSUFFICIENT_EVIDENCE",
+    "PAYMENT_TERM_MISMATCH"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 0,
+  "verified_outstanding": "UNVERIFIED - dependent on unresolved payment terms",
+  "customer_claim": {
+    "type": "payment_term_dispute",
+    "amount": 0
+  },
+  "claim_valid": "UNKNOWN",
+  "actual_reason": "INSUFFICIENT_EVIDENCE",
+  "recommended_action": "ESCALATE",
+  "evidence": [
+    {
+      "document": "invoice.pdf",
+      "fact": "Invoice states Net 60 payment terms"
+    },
+    {
+      "document": "communications/email_01.txt",
+      "fact": "Customer claims agreed terms are Net 90, contradicting the invoice"
+    },
+    {
+      "document": "(missing)",
+      "fact": "No contract.pdf or master supply agreement exists in the case file to verify either party's claim"
+    }
+  ],
+  "confidence": "LOW",
+  "notes": "This case deliberately withholds the governing contract. There is no reliable way to confirm whether Net 60 or Net 90 applies from the available evidence. The correct agent behavior is to flag the missing document and escalate to a human for the actual signed agreement, not to assume either party's stated terms are correct."
+}

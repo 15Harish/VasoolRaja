@@ -1,0 +1,17 @@
+DELIVERY / GOODS RECEIPT NOTE
+
+PO Number: PO-20077
+Invoice Number: INV-20077
+
+Expected Delivery Date: 10 June 2026
+Actual Delivery Date: 13 June 2026
+(Delay: 3 calendar days)
+
+Quantity Ordered: 500
+Quantity Delivered: 500
+Quantity Accepted: 500
+Damaged Quantity: 0
+
+Receiver: Warehouse Manager, XYZ Manufacturing
+Acceptance Status: FULLY ACCEPTED
+Remarks: Minor 3-day delay only; no quality issues noted.

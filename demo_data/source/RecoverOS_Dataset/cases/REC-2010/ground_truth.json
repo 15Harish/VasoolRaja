@@ -1,0 +1,37 @@
+{
+  "case_id": "REC-2010",
+  "primary_category": "CONTRACT_EXPIRY",
+  "secondary_categories": [
+    "UNSUPPORTED_CREDIT_NOTE"
+  ],
+  "invoice_amount": 1000000,
+  "actual_paid": 940000,
+  "verified_outstanding": 60000,
+  "customer_claim": {
+    "type": "credit_note_deduction",
+    "amount": 60000
+  },
+  "claim_valid": false,
+  "actual_reason": "CONTRACT_EXPIRY",
+  "recommended_action": "NEGOTIATE",
+  "evidence": [
+    {
+      "document": "contract.pdf",
+      "fact": "CONTRACT-2010 valid only from 01 Jan 2026 to 30 Jun 2026, no renewal addendum on file"
+    },
+    {
+      "document": "invoice.pdf",
+      "fact": "Invoice INV-201010 dated 15 July 2026, after the contract's expiry"
+    },
+    {
+      "document": "purchase_order.pdf",
+      "fact": "PO-201010 was raised 20 June 2026, within the original contract window -- creating a genuine timing ambiguity"
+    },
+    {
+      "document": "credit_notes.csv",
+      "fact": "Credit note CN-101 is customer-issued (not seller-approved) and cites the now-expired credit note clause"
+    }
+  ],
+  "confidence": "MEDIUM",
+  "notes": "The credit note clause the customer relies on had lapsed by the invoice date, so the deduction is not supported as issued. However, the PO predates expiry, which is a legitimate open question (grandfathering) that should be surfaced to a human rather than silently resolved either way -- hence MEDIUM rather than HIGH confidence."
+}

@@ -1,0 +1,19 @@
+INVOICE
+
+Invoice Number: INV-20044
+Invoice Date: 01 May 2026
+Due Date: 30 June 2026
+
+Seller: ABC Components Pvt Ltd
+Buyer: XYZ Manufacturing Pvt Ltd
+PO Number: PO-20044
+
+Line Items:
+  Item: Steel Fabrication Panels
+  Quantity: 200
+  Unit Price: ₹5,000
+  Total (excl. tax): ₹10,00,000
+  Tax (18% GST): ₹1,80,000
+  Grand Total: ₹11,80,000
+
+Payment Terms: Net 60

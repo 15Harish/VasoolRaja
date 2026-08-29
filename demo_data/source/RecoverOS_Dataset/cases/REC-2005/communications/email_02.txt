@@ -1,0 +1,14 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 11 July 2026
+Subject: RE: Invoice INV-20055 -- Payment Update
+
+Hello,
+
+Two further installments totaling Rs.3,00,000 have been sent against
+INV-20055 this week. One earlier attempted transfer failed on our end and
+was not related to this invoice. Please confirm receipt and reconcile
+against your records.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

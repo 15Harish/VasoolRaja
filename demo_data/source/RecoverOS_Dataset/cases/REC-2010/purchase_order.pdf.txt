@@ -1,0 +1,12 @@
+PURCHASE ORDER
+
+PO Number: PO-201010
+PO Date: 20 June 2026
+Item: Precision Valve Assemblies
+Quantity: 800
+Unit Price: ₹1,250
+Approved Value (excl. tax): ₹10,00,000
+
+Note: PO was raised on 20 June 2026, within the CONTRACT-2010 validity
+window (ends 30 June 2026), but the corresponding invoice was issued
+15 July 2026, after the contract lapsed.

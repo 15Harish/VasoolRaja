@@ -1,0 +1,11 @@
+PURCHASE ORDER
+
+PO Number: PO-20099
+PO Date: 15 May 2026
+Item: Control Panel Units
+Quantity: 400
+Unit Price: ₹2,500
+Approved Value (excl. tax): ₹10,00,000
+
+Note: PO does not itself specify payment terms; these are typically
+governed by the master supply agreement between the parties.

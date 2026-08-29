@@ -1,0 +1,9 @@
+PURCHASE ORDER
+
+PO Number: PO-20044
+PO Date: 10 April 2026
+Item: Steel Fabrication Panels
+Quantity: 200
+Unit Price: ₹5,000
+Approved Value (excl. tax): ₹10,00,000
+Requested Delivery Date: 01 May 2026

@@ -1,0 +1,12 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 02 July 2026
+Subject: Partial Payment Sent
+
+Hello,
+
+We have initiated a partial payment today towards our outstanding dues.
+Further installments will follow over the coming weeks.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

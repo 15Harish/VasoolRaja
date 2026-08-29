@@ -1,0 +1,19 @@
+INVOICE
+
+Invoice Number: INV-20099
+Invoice Date: 01 June 2026
+Due Date: 31 July 2026 (Net 60 as stated on invoice)
+
+Seller: ABC Components Pvt Ltd
+Buyer: XYZ Manufacturing Pvt Ltd
+PO Number: PO-20099
+
+Line Items:
+  Item: Control Panel Units
+  Quantity: 400
+  Unit Price: ₹2,500
+  Total (excl. tax): ₹10,00,000
+  Tax (18% GST): ₹1,80,000
+  Grand Total: ₹11,80,000
+
+Payment Terms (as stated on invoice): Net 60

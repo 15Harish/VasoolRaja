@@ -1,0 +1,16 @@
+DELIVERY / GOODS RECEIPT NOTE
+
+PO Number: PO-20011
+Invoice Number: INV-20011
+
+Expected Delivery Date: 01 April 2026
+Actual Delivery Date: 01 April 2026
+
+Quantity Ordered: 1,000
+Quantity Delivered: 1,000
+Quantity Accepted: 1,000
+Damaged Quantity: 0
+
+Receiver: Warehouse Manager, XYZ Manufacturing
+Acceptance Status: FULLY ACCEPTED
+Remarks: Goods received in good condition, on schedule.

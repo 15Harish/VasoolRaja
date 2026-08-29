@@ -1,0 +1,13 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 20 July 2026
+Subject: Invoice INV-20099 -- Payment Terms
+
+Hello,
+
+We believe our agreed payment terms for this account are Net 90, not
+Net 60 as shown on the invoice. We will process payment accordingly once
+that is confirmed.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

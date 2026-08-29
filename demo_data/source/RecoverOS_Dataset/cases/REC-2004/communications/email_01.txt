@@ -1,0 +1,14 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 20 June 2026
+Subject: Penalty Deduction on Invoice INV-20044
+
+Hello,
+
+Delivery against PO-20044 was 15 days late. Per Clause "Late Delivery" of
+CONTRACT-2004, this triggers a 4% penalty (2 weeks beyond the 7-day grace
+period x 2%/week) = Rs.40,000. We will remit Rs.9,60,000 and withhold
+Rs.40,000 accordingly.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

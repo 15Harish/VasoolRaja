@@ -1,0 +1,17 @@
+DELIVERY / GOODS RECEIPT NOTE
+
+PO Number: PO-20044
+Invoice Number: INV-20044
+
+Expected Delivery Date: 01 May 2026
+Actual Delivery Date: 16 May 2026
+(Delay: 15 calendar days)
+
+Quantity Ordered: 200
+Quantity Delivered: 200
+Quantity Accepted: 200
+Damaged Quantity: 0
+
+Receiver: Warehouse Manager, XYZ Manufacturing
+Acceptance Status: FULLY ACCEPTED
+Remarks: Significant delay of 15 days versus agreed schedule.

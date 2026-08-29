@@ -1,0 +1,13 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 06 April 2026
+Subject: RE: Invoice INV-20011
+
+Hello,
+
+We acknowledge receipt of invoice INV-20011 for PO-20011. The goods were
+received in full and in good condition. We will process payment per our
+standard Net 60 terms.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

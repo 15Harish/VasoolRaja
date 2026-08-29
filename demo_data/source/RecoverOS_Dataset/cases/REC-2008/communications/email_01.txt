@@ -1,0 +1,12 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 06 July 2026
+Subject: Payment Sent
+
+Hello,
+
+Please find our latest remittance processed. Let us know if anything
+further is outstanding.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

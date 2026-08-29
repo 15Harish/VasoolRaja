@@ -1,0 +1,8 @@
+PURCHASE ORDER
+
+PO Number: PO-2008
+PO Date: 01 May 2026
+Item: Sensor Modules
+Quantity: 2,000
+Unit Price: ₹500
+Approved Value (excl. tax): ₹10,00,000

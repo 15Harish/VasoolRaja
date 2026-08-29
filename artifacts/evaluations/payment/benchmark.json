@@ -1,0 +1,135 @@
+{
+  "agent": "Payment Reconciliation Agent",
+  "dev_case_ids": [
+    "REC-2001",
+    "REC-2002",
+    "REC-2003",
+    "REC-2004",
+    "REC-2005",
+    "REC-2006",
+    "REC-2008",
+    "REC-2010"
+  ],
+  "holdout_case_ids": [
+    "REC-2007",
+    "REC-2009"
+  ],
+  "cases": [
+    {
+      "case_id": "REC-2001",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 0,
+      "decision_matches": 0,
+      "citation_total": 1,
+      "citation_valid": 1
+    },
+    {
+      "case_id": "REC-2002",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 0,
+      "decision_matches": 0,
+      "citation_total": 1,
+      "citation_valid": 1
+    },
+    {
+      "case_id": "REC-2003",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 1,
+      "decision_matches": 1,
+      "citation_total": 2,
+      "citation_valid": 2
+    },
+    {
+      "case_id": "REC-2004",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 1,
+      "decision_matches": 1,
+      "citation_total": 2,
+      "citation_valid": 2
+    },
+    {
+      "case_id": "REC-2005",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 4,
+      "decision_matches": 4,
+      "citation_total": 5,
+      "citation_valid": 5
+    },
+    {
+      "case_id": "REC-2006",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": true,
+      "arithmetic_match": true,
+      "decision_checks": 3,
+      "decision_matches": 3,
+      "citation_total": 4,
+      "citation_valid": 4
+    },
+    {
+      "case_id": "REC-2008",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 2,
+      "decision_matches": 2,
+      "citation_total": 3,
+      "citation_valid": 3
+    },
+    {
+      "case_id": "REC-2010",
+      "split": "dev",
+      "confirmed_paid_match": true,
+      "approved_credit_match": true,
+      "arithmetic_match": true,
+      "decision_checks": 2,
+      "decision_matches": 2,
+      "citation_total": 3,
+      "citation_valid": 3
+    },
+    {
+      "case_id": "REC-2007",
+      "split": "holdout",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 1,
+      "decision_matches": 1,
+      "citation_total": 2,
+      "citation_valid": 2
+    },
+    {
+      "case_id": "REC-2009",
+      "split": "holdout",
+      "confirmed_paid_match": true,
+      "approved_credit_match": null,
+      "arithmetic_match": true,
+      "decision_checks": 0,
+      "decision_matches": 0,
+      "citation_total": 1,
+      "citation_valid": 1
+    }
+  ],
+  "confirmed_paid_accuracy": 1.0,
+  "approved_credit_accuracy": 1.0,
+  "arithmetic_accuracy": 1.0,
+  "decision_accuracy": 1.0,
+  "citation_accuracy": 1.0,
+  "unsupported_claim_rate": 0.0
+}

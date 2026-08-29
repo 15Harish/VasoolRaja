@@ -1,0 +1,14 @@
+From: receivables@abccomponents.com
+To: accounts@xyzmanufacturing.com
+Date: 28 July 2026
+Subject: RE: Deduction on Invoice INV-20077
+
+Hello,
+
+Our delivery record for PO-20077 shows a 3-day delay (expected 10 June,
+delivered 13 June), not 10 days. Per CONTRACT-2007, penalties apply only
+beyond a 7-day delay, so no penalty is due either way. Please remit the
+withheld Rs.1,00,000.
+
+Regards,
+Receivables Team, ABC Components

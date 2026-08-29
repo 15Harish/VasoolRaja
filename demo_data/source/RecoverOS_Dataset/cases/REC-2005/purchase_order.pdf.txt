@@ -1,0 +1,8 @@
+PURCHASE ORDER
+
+PO Number: PO-20055
+PO Date: 15 June 2026
+Item: Circuit Assemblies
+Quantity: 2,000
+Unit Price: ₹500
+Approved Value (excl. tax): ₹10,00,000

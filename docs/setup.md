@@ -1,2 +1,16 @@
 # Setup
-Copy `.env.example` to `.env`, supply Supabase and LLM credentials, start the backend and frontend as described in the README, and visit the frontend. No secret is exposed to the browser.
+
+1. Copy `.env.example` to `.env`.
+2. Set `GEMINI_API_KEY` and `GEMINI_MODEL` only if you want live Gemini structured extraction. Leave both blank for deterministic offline extraction.
+3. From `backend`, create/use `.venv` and install `requirements.txt`.
+4. Start FastAPI with:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+Use `python -m uvicorn` through the virtual environment rather than a bare `uvicorn` command; this avoids a Windows PATH dependency.
+
+Original uploads are stored locally in `backend/var/uploads/` for this phase. Copying a service-role key into the frontend is never valid. Supabase is not yet wired into this runtime.
+
+For local OCR, install Tesseract. The project will detect the standard Windows install path; set `TESSERACT_CMD` if you installed it elsewhere.

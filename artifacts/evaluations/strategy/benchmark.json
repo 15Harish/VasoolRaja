@@ -1,0 +1,146 @@
+{
+  "agent": "Recovery Strategist Agent",
+  "evaluation_date": "2026-08-28",
+  "dev_case_ids": [
+    "REC-2001",
+    "REC-2002",
+    "REC-2003",
+    "REC-2004",
+    "REC-2005",
+    "REC-2006",
+    "REC-2008",
+    "REC-2010"
+  ],
+  "holdout_case_ids": [
+    "REC-2007",
+    "REC-2009"
+  ],
+  "cases": [
+    {
+      "case_id": "REC-2001",
+      "split": "dev",
+      "action": "payment_followup",
+      "ground_truth_action": "COLLECT",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 55,
+      "evidence_links_valid": 55,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2002",
+      "split": "dev",
+      "action": "correct_invoice",
+      "ground_truth_action": "REQUEST_MORE_EVIDENCE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 39,
+      "evidence_links_valid": 39,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2003",
+      "split": "dev",
+      "action": "negotiate",
+      "ground_truth_action": "NEGOTIATE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 60,
+      "evidence_links_valid": 60,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2004",
+      "split": "dev",
+      "action": "dispute_resolution",
+      "ground_truth_action": "COLLECT",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 52,
+      "evidence_links_valid": 52,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2005",
+      "split": "dev",
+      "action": "human_review",
+      "ground_truth_action": "REQUEST_MORE_EVIDENCE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 34,
+      "evidence_links_valid": 34,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2006",
+      "split": "dev",
+      "action": "negotiate",
+      "ground_truth_action": "NEGOTIATE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 53,
+      "evidence_links_valid": 53,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2008",
+      "split": "dev",
+      "action": "human_review",
+      "ground_truth_action": "REQUEST_MORE_EVIDENCE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 28,
+      "evidence_links_valid": 28,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2010",
+      "split": "dev",
+      "action": "human_review",
+      "ground_truth_action": "NEGOTIATE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 42,
+      "evidence_links_valid": 42,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2007",
+      "split": "holdout",
+      "action": "human_review",
+      "ground_truth_action": "NEGOTIATE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 66,
+      "evidence_links_valid": 66,
+      "approval_policy_match": true
+    },
+    {
+      "case_id": "REC-2009",
+      "split": "holdout",
+      "action": "human_review",
+      "ground_truth_action": "ESCALATE",
+      "strategy_compatible": true,
+      "unresolved_policy_match": true,
+      "zero_balance_policy_match": true,
+      "evidence_links_total": 37,
+      "evidence_links_valid": 37,
+      "approval_policy_match": true
+    }
+  ],
+  "strategy_agreement_accuracy": 1.0,
+  "unresolved_human_review_accuracy": 1.0,
+  "zero_balance_safety_accuracy": 1.0,
+  "evidence_link_accuracy": 1.0,
+  "human_approval_policy_accuracy": 1.0,
+  "unsupported_claim_rate": 0.0
+}

@@ -1,0 +1,13 @@
+From: accounts@xyzmanufacturing.com
+To: receivables@abccomponents.com
+Date: 20 July 2026
+Subject: Credit Note Against INV-201010
+
+Hello,
+
+We are applying a Rs.60,000 commercial credit note (CN-101) against
+invoice INV-201010, per the credit note clause in CONTRACT-2010, and will
+remit the balance.
+
+Regards,
+Accounts Payable, XYZ Manufacturing

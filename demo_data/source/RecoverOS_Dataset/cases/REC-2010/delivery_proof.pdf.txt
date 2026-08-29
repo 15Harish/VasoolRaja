@@ -1,0 +1,12 @@
+DELIVERY / GOODS RECEIPT NOTE
+
+PO Number: PO-201010
+Invoice Number: INV-201010
+
+Quantity Ordered: 800
+Quantity Delivered: 800
+Quantity Accepted: 800
+Damaged Quantity: 0
+
+Receiver: Warehouse Manager, XYZ Manufacturing
+Acceptance Status: FULLY ACCEPTED

@@ -1,0 +1,36 @@
+{
+  "case_id": "REC-2005",
+  "primary_category": "PARTIAL_PAYMENT",
+  "secondary_categories": [
+    "PAYMENT_NOT_RECONCILED",
+    "AMBIGUOUS_PAYMENT"
+  ],
+  "invoice_amount": 1000000,
+  "confirmed_paid": 300000,
+  "inferred_additional_paid": 315000,
+  "verified_outstanding_confirmed": 700000,
+  "verified_outstanding_best_estimate": 385000,
+  "customer_claim": {
+    "type": "none",
+    "amount": 0
+  },
+  "claim_valid": null,
+  "actual_reason": "PAYMENT_NOT_RECONCILED",
+  "recommended_action": "REQUEST_MORE_EVIDENCE",
+  "evidence": [
+    {
+      "document": "payments.csv",
+      "fact": "TX002 (Rs.50,000) and TX004 (Rs.2,50,000) explicitly reference INV-20055 = Rs.3,00,000 confirmed"
+    },
+    {
+      "document": "payments.csv",
+      "fact": "TX001 (Rs.3,15,000) has no invoice reference; TX003 (Rs.1,00,000) references a different invoice (INV-2003) and failed"
+    },
+    {
+      "document": "communications/email_02.txt",
+      "fact": "Customer states the failed transaction was unrelated to this invoice, but does not confirm what TX001 was for"
+    }
+  ],
+  "confidence": "MEDIUM",
+  "notes": "Rs.3,00,000 is confirmed paid against this invoice. TX001 (Rs.3,15,000) is plausibly also for this invoice based on date proximity and amount, but is not confirmed by any reference -- treat as inferred only. Recommend requesting confirmation before finalizing the recoverable amount."
+}

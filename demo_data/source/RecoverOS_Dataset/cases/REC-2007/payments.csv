@@ -1,0 +1,2 @@
+transaction_id,date,amount,invoice_reference,utr,status
+TX-7001,2026-08-01,400000,INV-20077,UTR-770011,COMPLETED

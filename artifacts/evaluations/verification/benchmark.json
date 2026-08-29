@@ -1,0 +1,125 @@
+{
+  "agent": "Verification Agent",
+  "dev_case_ids": [
+    "REC-2001",
+    "REC-2002",
+    "REC-2003",
+    "REC-2004",
+    "REC-2005",
+    "REC-2006",
+    "REC-2008",
+    "REC-2010"
+  ],
+  "holdout_case_ids": [
+    "REC-2007",
+    "REC-2009"
+  ],
+  "cases": [
+    {
+      "case_id": "REC-2001",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 55,
+      "citation_valid": 55
+    },
+    {
+      "case_id": "REC-2002",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 39,
+      "citation_valid": 39
+    },
+    {
+      "case_id": "REC-2003",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 60,
+      "citation_valid": 60
+    },
+    {
+      "case_id": "REC-2004",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 52,
+      "citation_valid": 52
+    },
+    {
+      "case_id": "REC-2005",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 34,
+      "citation_valid": 34
+    },
+    {
+      "case_id": "REC-2006",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 53,
+      "citation_valid": 53
+    },
+    {
+      "case_id": "REC-2008",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 28,
+      "citation_valid": 28
+    },
+    {
+      "case_id": "REC-2010",
+      "split": "dev",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 42,
+      "citation_valid": 42
+    },
+    {
+      "case_id": "REC-2007",
+      "split": "holdout",
+      "status_match": true,
+      "outstanding_match": true,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 66,
+      "citation_valid": 66
+    },
+    {
+      "case_id": "REC-2009",
+      "split": "holdout",
+      "status_match": true,
+      "outstanding_match": null,
+      "arithmetic_match": true,
+      "escalation_match": true,
+      "citation_total": 37,
+      "citation_valid": 37
+    }
+  ],
+  "status_accuracy": 1.0,
+  "verified_outstanding_accuracy": 1.0,
+  "arithmetic_accuracy": 1.0,
+  "human_escalation_accuracy": 1.0,
+  "citation_accuracy": 1.0,
+  "unsupported_claim_rate": 0.0
+}

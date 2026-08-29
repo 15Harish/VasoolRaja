@@ -1,0 +1,14 @@
+From: receivables@abccomponents.com
+To: accounts@xyzmanufacturing.com
+Date: 15 July 2026
+Subject: RE: Credit Notes Against INV-20066
+
+Hello,
+
+Please note CN-002 (Rs.25,000) has been approved. However CN-001
+(Rs.50,000) is still under review by our quality team and has not yet
+been approved. Per CONTRACT-2006, only approved credit notes may be
+deducted. We request the Rs.50,000 be held as payable pending approval.
+
+Regards,
+Receivables Team, ABC Components
