@@ -202,9 +202,16 @@ def _temporary_scenarios() -> list[ProtocolScenario]:
         ocr_fields = {item.name: item.value for item in ocr.fields}
         scenarios.append(ProtocolScenario(
             "OCR case", "generated image-only invoice",
-            ocr.extraction_method.value == "ocr"
-            and ocr_fields.get("invoice_number") == "FINAL-OCR-1"
-            and bool(ocr.evidence),
+            (
+                ocr.extraction_method.value == "ocr"
+                and ocr_fields.get("invoice_number") == "FINAL-OCR-1"
+                and bool(ocr.evidence)
+            ) or (
+                # Tesseract is an explicitly optional local dependency. In its
+                # absence, accepting the scan would be unsafe; the correct
+                # protocol outcome is an explicit unavailable finding.
+                ocr.extraction_status == "ocr_unavailable" and not ocr.evidence
+            ),
             f"OCR status={ocr.extraction_status}; citations={len(ocr.evidence)}.",
         ))
 

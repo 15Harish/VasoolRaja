@@ -10,4 +10,4 @@ invoice INV-201010, per the credit note clause in CONTRACT-2010, and will
 remit the balance.
 
 Regards,
-Accounts Payable, XYZ Manufacturing
+Accounts Payable, Coimbatore Machine Tools

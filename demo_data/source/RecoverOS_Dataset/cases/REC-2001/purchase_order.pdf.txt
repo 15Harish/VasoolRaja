@@ -2,7 +2,7 @@ PURCHASE ORDER
 
 PO Number: PO-20011
 PO Date: 20 March 2026
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Sri Lakshmi Engineering Works Pvt Ltd
 Seller: ABC Components Pvt Ltd
 
 Item: Precision Bearings
@@ -11,4 +11,4 @@ Unit Price: ₹1,000
 Approved Value (excl. tax): ₹10,00,000
 
 Requested Delivery Date: 01 April 2026
-Authorized By: Procurement Dept, XYZ Manufacturing
+Authorized By: Procurement Dept, Sri Lakshmi Engineering Works

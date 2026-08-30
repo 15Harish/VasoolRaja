@@ -5,7 +5,7 @@ Invoice Date: 15 July 2026
 Due Date: 13 September 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Coimbatore Machine Tools Pvt Ltd
 PO Number: PO-201010
 
 Line Items:

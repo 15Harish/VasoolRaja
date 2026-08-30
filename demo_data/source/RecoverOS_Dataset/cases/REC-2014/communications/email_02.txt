@@ -1,0 +1,14 @@
+From: receivables@trichysheetmetal.com
+To: accounts@horizonappliance.com
+Date: 14 July 2026
+Subject: RE: Invoice INV-201404 does not match our PO
+
+Our records show CONTRACT-2014 (Rs.950/unit, Net 60) as the governing
+commercial agreement. We're not immediately able to locate any signed
+amendment reconciling this with your PO's stated Rs.900/unit and Net 30
+terms. We're escalating internally to confirm which document controls and
+will revert -- please hold your finance team's confirmation as well so we
+can close this out together.
+
+Regards,
+Receivables Team, Trichy Sheet Metal

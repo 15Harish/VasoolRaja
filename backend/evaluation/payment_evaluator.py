@@ -21,7 +21,10 @@ HOLDOUT_CASE_IDS = ("REC-2007", "REC-2009")
 DEV_CASE_IDS = tuple(
     case_id
     for case_id in sorted(path.name for path in DATASET_ROOT.iterdir() if path.is_dir())
-    if case_id not in HOLDOUT_CASE_IDS
+    if case_id not in HOLDOUT_CASE_IDS and any(
+        (DATASET_ROOT / case_id / name).is_file()
+        for name in ("invoice.json", "invoice.pdf.txt", "invoice.pdf")
+    )
 )
 
 # Evaluator-only labels. They are deliberately outside production modules.

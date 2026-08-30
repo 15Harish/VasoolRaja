@@ -39,7 +39,8 @@ def test_demo_seed_quarantines_ground_truth_and_label_data():
 
     assert seeded.status_code == 200
     cases = seeded.json()
-    assert len(cases) == 20
+    assert len(cases) == 17
+    assert {case["case_id"] for case in cases} >= {"REC-2011", "REC-2016", "REC-2020"}
     serialised = str(cases).lower()
     assert "ground_truth" not in serialised
     assert "verified_outstanding" not in serialised

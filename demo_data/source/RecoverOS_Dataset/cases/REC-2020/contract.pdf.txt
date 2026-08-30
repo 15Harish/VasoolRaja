@@ -1,0 +1,12 @@
+SUPPLY AGREEMENT
+Contract Reference: CONTRACT-2020
+
+PAYMENT TERMS
+Net 45 from invoice date.
+
+This case exists to stress-test document extraction, not commercial
+reasoning: the invoice for this case is deliberately provided as a
+scanned/image-only PDF (no selectable text layer) in three variants
+(clean scan, rotated 90 degrees, and a poor-quality/noisy scan) so the
+OCR fallback path can be validated end-to-end, including confidence
+scoring on OCR-derived fields versus directly parsed text.

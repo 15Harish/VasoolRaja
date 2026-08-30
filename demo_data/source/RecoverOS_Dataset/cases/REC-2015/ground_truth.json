@@ -1,0 +1,23 @@
+{
+  "case_id": "REC-2015",
+  "primary_category": "APPROVAL_PENDING",
+  "secondary_categories": [],
+  "invoice_amount": 1000000,
+  "actual_paid": 0,
+  "verified_outstanding": 1000000,
+  "customer_claim": {
+    "type": "none",
+    "amount": 0
+  },
+  "claim_valid": true,
+  "actual_reason": "APPROVAL_PENDING",
+  "recommended_action": "ESCALATE",
+  "evidence": [
+    {"document": "invoice.pdf", "fact": "INV-201505 for Rs.10,00,000, due 09 July 2026"},
+    {"document": "communications/email_01.txt", "fact": "Buyer confirms the invoice is correct and undisputed; cites internal approval, promising release by 15 July"},
+    {"document": "communications/email_02.txt", "fact": "Second email, sent after the first promised date lapsed, pushes the release date again to 31 July, still citing internal approval delay"},
+    {"document": "contract.pdf", "fact": "Contract explicitly states no internal buyer-side approval process extends the payment obligation"}
+  ],
+  "confidence": "HIGH",
+  "notes": "The full invoice amount is undisputed by the buyer -- there is no quality, delivery, or commercial deduction claim on file. The issue is purely a buyer-side internal delay, now with two broken release-date commitments in a row. Given the contract explicitly disallows internal approval processes from extending payment, and the pattern of slipping dates, this warrants escalation to a senior contact rather than a routine reminder, while remaining non-adversarial."
+}

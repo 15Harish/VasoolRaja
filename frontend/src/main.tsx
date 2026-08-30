@@ -1,6 +1,8 @@
 import React, {FormEvent, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import {BrowserRouter, Route, Routes} from 'react-router-dom';
 import './styles.css';
+import LandingPage from './LandingPage';
 import {
   AGENT_CHIP_LABEL, EVIDENCE_STRENGTH_COLOR, HEALTH_COLOR, LIFECYCLE_LABEL,
   RECOVERY_ACTION_LABEL, RISK_LABEL, VERIFICATION_STATUS_LABEL,
@@ -10,7 +12,7 @@ import {
 const API = 'http://localhost:8000/api/v1';
 
 // ── Domain types ─────────────────────────────────────────────────────────────
-type CaseItem = {case_id: string; customer: string; documents?: unknown[]};
+type CaseItem = {case_id: string; customer: string; customer_email?: string | null; customer_phone?: string | null; documents?: unknown[]};
 type AttentionCase = {
   case_id: string; customer: string; lifecycle: string; outstanding: number;
   days_overdue: number; risk: string; attention_reason: string; issue_count: number;
@@ -36,11 +38,39 @@ type Structured = {
 };
 type Message = {message_id: string; role: 'user'|'assistant'; content: string; tools_used: string[]; evidence_ids: string[]; structured_response?: Structured; created_at: string};
 type Verification = {status: string; human_review_required: boolean; unresolved_conflicts: string[]; missing_evidence: string[]; financial_state?: {invoice_principal: number; verified_payments: number; approved_credits: number; verified_contractual_deductions: number; verified_outstanding: number; is_final: boolean}};
-type Recommendation = {primary_action: string; rationale: string; confidence: number; evidence_ids: string[]};
-type Run = {case_id: string; lifecycle: string; route: string[]; tools_used: string[]; events: EventItem[]; verification?: Verification; recommendation?: Recommendation; supervisor_message: string};
+type RecoveryDraft = {channel: string; subject: string; body: string; requires_human_approval: boolean; execution_status: string};
+type Recommendation = {primary_action: string; rationale: string; confidence: number; evidence_ids: string[]; draft?: RecoveryDraft | null};
+type Run = {
+  case_id: string; customer_name?: string; customer_email?: string | null; customer_phone?: string | null;
+  lifecycle: string; route: string[]; tools_used: string[]; events: EventItem[];
+  verification?: Verification; recommendation?: Recommendation; supervisor_message: string;
+  decision?: {next_action: string; target_agent?: string};
+  what_we_know?: string[]; what_is_missing?: string[]; blocking_issues?: string[];
+  money_stuck?: {primary_reason: string; explanation: string; amount_at_risk: number; evidence_ids: string[]; confidence: number};
+  human_review_required?: boolean; consequential_action_executed?: boolean;
+};
 type EvidenceClaim = {claim_id: string; claim: string; status: string; evidence_strength: string; support_score: number; contradiction_score: number; supporting_evidence: {evidence_id: string; document_name: string; extracted_text: string}[]; contradicting_evidence: {evidence_id: string; document_name: string; extracted_text: string}[]; missing_evidence: string[]; reasoning: string};
 type EvidenceFinding = {statistics: Record<string, number|Record<string, number>>; findings: EvidenceClaim[]; confidence: number; requires_review: boolean};
 type DatasetAnalysis = {total_cases: number; completed_cases: number; failed_cases: number; analysis_complete: boolean; errors: string[]};
+type EvidenceCitation = {evidence_id: string; document_name: string; extracted_text: string; row?: number; page?: number; section?: string; confidence: number};
+type PaymentDisposition = {
+  payment_id: string; decision: string; recorded_amount: number; applied_amount: number;
+  payment_date?: string; invoice_reference?: string; bank_reference?: string;
+  source_document_name?: string; source_row?: number; source_status?: string;
+  match_confidence: number; reason: string; evidence_ids: string[];
+};
+type PaymentFinding = {
+  case_id: string; invoice_number: string; reconciliation_status: string;
+  payments: PaymentDisposition[]; credits: {credit_id: string; decision: string; recorded_amount: number; applied_amount: number; reason: string; evidence_ids: string[]}[];
+  financial_summary: {invoice_amount: number; verified_payments: number; approved_credits: number; unapplied_payments: number; failed_payments: number; duplicate_payments: number; verified_outstanding: number};
+  evidence: EvidenceCitation[]; unresolved_issues: string[]; semantic_summary?: string; calculation_formula: string;
+};
+type ContractRule = {category: string; status: string; interpretation: string; structured_value?: string; confidence: number; evidence_ids: string[]; ambiguity_reason?: string};
+type ContractFinding = {
+  case_id: string; analysis_status: string; contract_references: string[]; rules: ContractRule[];
+  evidence: EvidenceCitation[]; missing_categories: string[]; unresolved_issues: string[];
+  semantic_summary?: string; disclaimer: string;
+};
 
 const AGENTS = [['document','Document Intelligence'],['payment','Payment Reconciliation'],['contract','Contract Intelligence'],['evidence','Evidence'],['verification','Verification'],['recovery','Recovery Strategist'],['supervisor','AI Supervisor']] as const;
 
@@ -140,7 +170,7 @@ function Shell({page, setPage, children}: {page: string; setPage: (v: string) =>
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><div>VR</div><span><b>Vasool Raja</b><small>Recovery intelligence</small></span></div>
+        <a className="brand" href="/" aria-label="Back to VasoolRaja home"><div>VR</div><span><b>Vasool Raja</b><small>Recovery intelligence</small></span></a>
         <nav>
           <a className={page === '/dashboard' ? 'active' : ''} href="#/dashboard" onClick={nav('/dashboard')}><Icon name="dashboard"/>Dashboard</a>
           <a className={page === '/cases' ? 'active' : ''} href="#/cases" onClick={nav('/cases')}><Icon name="cases"/>All Cases</a>
@@ -160,7 +190,6 @@ function Shell({page, setPage, children}: {page: string; setPage: (v: string) =>
           <span className="crumb">Recovery command center</span>
           <div className="top-actions">
             <span className="live"><i/>Live</span>
-            <button className="icon-button" aria-label="Notifications">◌</button>
             <div className="avatar">AR</div>
           </div>
         </header>
@@ -178,7 +207,6 @@ function CardHead({title: heading, meta}: {title: string; meta: string}) {
   return (
     <div className="card-head">
       <div><h2>{heading}</h2><p>{meta}</p></div>
-      <button aria-label="More options">•••</button>
     </div>
   );
 }
@@ -521,20 +549,30 @@ function EvidenceExplainer() {
 }
 
 // ── Case Workspace ────────────────────────────────────────────────────────────
-function CaseWorkspace({caseId, onRefresh}: {caseId: string; onRefresh: () => void}) {
+function CaseWorkspace({caseId, customer, onRefresh}: {caseId: string; customer?: string; onRefresh: () => void}) {
   const [run, setRun] = useState<Run | null>(null);
   const [evidence, setEvidence] = useState<EvidenceFinding | null>(null);
+  const [payment, setPayment] = useState<PaymentFinding | null>(null);
+  const [contract, setContract] = useState<ContractFinding | null>(null);
+  const [documents, setDocuments] = useState<{id: string; name: string; size: number}[]>([]);
   const [busy, setBusy] = useState(false);
+  const [approvalBusy, setApprovalBusy] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('overview');
 
   const load = useCallback(async () => {
-    const [a, b] = await Promise.allSettled([
+    const [a, b, c, d, e] = await Promise.allSettled([
       api<Run>(`/cases/${caseId}/supervisor`),
       api<EvidenceFinding>(`/cases/${caseId}/evidence/finding`),
+      api<PaymentFinding>(`/cases/${caseId}/payments/finding`),
+      api<ContractFinding>(`/cases/${caseId}/contracts/finding`),
+      api<{id: string; name: string; size: number}[]>(`/cases/${caseId}/documents`),
     ]);
     setRun(a.status === 'fulfilled' ? a.value : null);
     setEvidence(b.status === 'fulfilled' ? b.value : null);
+    setPayment(c.status === 'fulfilled' ? c.value : null);
+    setContract(d.status === 'fulfilled' ? d.value : null);
+    setDocuments(e.status === 'fulfilled' ? e.value : []);
   }, [caseId]);
 
   useEffect(() => {void load()}, [load]);
@@ -549,13 +587,24 @@ function CaseWorkspace({caseId, onRefresh}: {caseId: string; onRefresh: () => vo
     } catch (e) {setError((e as Error).message)} finally {setBusy(false)}
   };
 
+  const decideRecommendation = async (decision: 'approved'|'rejected'|'request_revision') => {
+    setApprovalBusy(true); setError('');
+    try {
+      const result = await api<Run>(`/cases/${caseId}/supervisor/approval`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({decision}),
+      });
+      setRun(result);
+      onRefresh();
+    } catch (e) {setError((e as Error).message)} finally {setApprovalBusy(false)}
+  };
+
   const financial = run?.verification?.financial_state;
 
   return (
     <main className="content">
       <PageHead
-        eyebrow="Case workspace"
-        heading={caseId}
+        eyebrow={`Case workspace · ${caseId}`}
+        heading={customer || run?.customer_name || 'Unknown Customer'}
         sub="Financial state, evidence, verification, and recovery action in one review surface."
         action={<button onClick={investigate} disabled={busy}>{busy ? 'Investigating…' : run ? 'Refresh investigation' : 'Start investigation'}</button>}
       />
@@ -574,11 +623,13 @@ function CaseWorkspace({caseId, onRefresh}: {caseId: string; onRefresh: () => vo
       <section className="case-grid">
         <article className="card case-main">
           {tab === 'overview' && <CaseOverview run={run} evidence={evidence}/>}
+          {tab === 'payments' && <PaymentPanel finding={payment} supervisor={run}/>}
+          {tab === 'contract' && <ContractPanel finding={contract}/>}
           {tab === 'evidence' && <EvidenceClaims evidence={evidence}/>}
           {tab === 'verification' && <VerificationPanel finding={run?.verification}/>}
-          {tab === 'recommendation' && <RecommendationPanel recommendation={run?.recommendation}/>}
+          {tab === 'recommendation' && <RecommendationPanel recommendation={run?.recommendation} run={run} busy={approvalBusy} onDecision={decideRecommendation} onOpenTab={setTab}/>}
+          {tab === 'documents' && <DocumentsPanel documents={documents}/>}
           {tab === 'ai supervisor' && <SupervisorChat caseId={caseId}/>}
-          {!['overview','evidence','verification','recommendation','ai supervisor'].includes(tab) && <AgentTab tab={tab} run={run}/>}
         </article>
         <aside className="card compact-flow">
           <CardHead title="Checks completed" meta="Investigation progress"/>
@@ -599,6 +650,16 @@ function CaseOverview({run, evidence}: {run: Run | null; evidence: EvidenceFindi
   return (
     <>
       <CardHead title="Case outcome" meta={run?.supervisor_message || 'Investigation has not run'}/>
+      {run?.money_stuck && (
+        <section className="money-stuck-card">
+          <div className="money-stuck-label"><span>WHY IS THE MONEY STUCK?</span><StatusBadge value={run.money_stuck.primary_reason}/></div>
+          <div className="money-stuck-body">
+            <div><strong>{money(run.money_stuck.amount_at_risk)}</strong><small>amount at risk</small></div>
+            <p>{run.money_stuck.explanation}</p>
+          </div>
+          <footer><span>{pct(run.money_stuck.confidence)} confidence</span><span>{run.money_stuck.evidence_ids.length} evidence references</span><b>Next: {translateStatus(run.decision?.next_action || 'human_review')}</b></footer>
+        </section>
+      )}
       <div className="score-grid">
         <div><strong>{pct(evidence?.confidence)}</strong><span>Evidence confidence</span></div>
         <div><strong>{Number(stats['conflicting_claims'] || 0) + Number(stats['contradicted_claims'] || 0)}</strong><span>Evidence conflicts</span></div>
@@ -686,34 +747,193 @@ function VerificationPanel({finding}: {finding?: Verification}) {
   );
 }
 
-function RecommendationPanel({recommendation}: {recommendation?: Recommendation}) {
+function RecommendationPanel({recommendation, run, busy, onDecision, onOpenTab}: {
+  recommendation?: Recommendation; run: Run | null; busy: boolean;
+  onDecision: (decision: 'approved'|'rejected'|'request_revision') => void;
+  onOpenTab: (tab: string) => void;
+}) {
+  const [copied, setCopied] = useState(false);
   if (!recommendation) return <Empty>No recovery recommendation is available.</Empty>;
   const actionLabel = RECOVERY_ACTION_LABEL[recommendation.primary_action] || translateStatus(recommendation.primary_action);
+  const approved = run?.lifecycle === 'approved';
+  const verification = run?.verification;
+  const financial = verification?.financial_state;
+  const reviewRequired = Boolean(verification?.human_review_required || run?.human_review_required || run?.decision?.next_action === 'HUMAN_REVIEW');
+  const missing = [...new Set([...(verification?.missing_evidence || []), ...(run?.what_is_missing || [])])];
+  const conflicts = [...new Set([...(verification?.unresolved_conflicts || []), ...(run?.blocking_issues || [])])];
+  const plainReason = (value: string) => {
+    const text = value.toLowerCase();
+    if (text.includes('payment') && (text.includes('unapplied') || text.includes('unmatched') || text.includes('reference'))) return 'A completed payment still needs to be matched to this invoice.';
+    if (text.includes('deduction')) return 'A buyer deduction needs supporting evidence before the balance can be finalized.';
+    if (text.includes('delivery')) return 'The delivery records do not yet fully support the claimed outcome.';
+    if (text.includes('contract')) return 'The contract terms need to be checked against the claimed adjustment.';
+    if (text.includes('invoice') && text.includes('principal')) return 'The invoice amount could not be confirmed from the available records.';
+    if (text.includes('purchase order')) return 'The purchase order needed to confirm the invoice is missing.';
+    return value.replace(/^(missing_evidence|conflicting|contradicted|ambiguous):\s*/i, '').replace(/_/g, ' ');
+  };
+  const reasons = [...new Set([...conflicts, ...missing].map(plainReason))];
+  const recommendationText = reviewRequired
+    ? (missing.length ? 'Obtain the missing information before continuing.' : conflicts.length ? 'Review the conflicting evidence before contacting the customer.' : 'Review the case before taking the next recovery step.')
+    : `RecoverOS recommends ${actionLabel.toLowerCase()}.`;
+  const nextActionText = missing.length ? 'Request the missing document or information.' : conflicts.length ? 'Review the supporting evidence and confirm the correct balance.' : recommendation.rationale;
+  const draft = recommendation.draft;
+  const message = draft ? `${draft.subject}\n\n${draft.body}` : '';
+  const copyDraft = async () => {
+    if (!message) return;
+    try { await navigator.clipboard.writeText(message); setCopied(true); }
+    catch { setCopied(false); }
+  };
+  const mailto = draft && run?.customer_email
+    ? `mailto:${run.customer_email}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body)}`
+    : undefined;
+  const whatsapp = draft && run?.customer_phone
+    ? `https://wa.me/${run.customer_phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+    : undefined;
   return (
     <>
       <CardHead title="Recommended next step" meta="All consequential actions require your approval before anything is sent"/>
-      <div className="recommendation-box">
+      {reviewRequired && !approved && (
+        <section className="human-review-summary">
+          <div className="review-summary-heading"><span className="rec-eyebrow">What happened?</span><h3>RecoverOS needs your review before it can safely continue.</h3></div>
+          <p>{missing.length ? 'RecoverOS needs more information before it can safely determine the next recovery step.' : 'RecoverOS found conflicting information and cannot safely determine the final amount to recover yet.'}</p>
+          {reasons.length > 0 && <div className="review-reasons"><b>Why does this need your attention?</b><ul>{reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></div>}
+          {financial && <div className="review-balance"><div><span>Invoice amount</span><b>{money(financial.invoice_principal)}</b></div><div><span>Verified paid</span><b>{money(financial.verified_payments)}</b></div><div><span>{financial.is_final ? 'Verified outstanding' : 'Current verified balance — not final'}</span><b>{money(financial.verified_outstanding)}</b></div></div>}
+          <div className="review-recommendation"><b>What does RecoverOS recommend?</b><p>{recommendationText}</p></div>
+          <div className="review-next"><b>What can I do now?</b><p>{nextActionText}</p><div className="review-actions">
+            {missing.length > 0 && <button className="revise-btn" onClick={() => onOpenTab('documents')}>Review missing documents</button>}
+            {conflicts.some(item => item.toLowerCase().includes('payment')) && <button className="revise-btn" onClick={() => onOpenTab('payments')}>Confirm payment</button>}
+            {conflicts.length > 0 && <button className="revise-btn" onClick={() => onOpenTab('evidence')}>Review conflicting evidence</button>}
+          </div></div>
+          <small className="manual-safety-note">Nothing will be sent automatically while this case is under review.</small>
+        </section>
+      )}
+      <div className={`recommendation-box ${approved ? 'is-approved' : ''}`}>
         <span className="rec-eyebrow">Recommended action</span>
         <h2>{actionLabel}</h2>
         <p>{recommendation.rationale}</p>
         <div className="confidence"><i style={{width: `${recommendation.confidence * 100}%`}}/></div>
+        <small className="approval-status">{approved ? 'Your approval has been recorded. No external message was sent automatically.' : 'Review the recommendation below, then approve it if you agree with the next step.'}</small>
         <small>{pct(recommendation.confidence)} confidence · Awaiting your approval</small>
-        <div className="approval-actions">
-          <button className="approve-btn">Approve</button>
-          <button className="reject-btn">Reject</button>
-          <button className="revise-btn">Request Changes</button>
-        </div>
+        {!approved ? <>
+          <button className="approve-btn primary-approval-btn" disabled={busy} onClick={() => onDecision('approved')}>{busy ? 'Saving...' : 'Approve recommendation'}</button>
+          <div className="approval-actions legacy-approval-actions">
+          <button className="approve-btn" disabled={busy} onClick={() => onDecision('approved')}>{busy ? 'Saving…' : 'Approve'}</button>
+          <button className="reject-btn" disabled={busy} onClick={() => onDecision('rejected')}>Reject</button>
+          <button className="revise-btn" disabled={busy} onClick={() => onDecision('request_revision')}>Request Changes</button>
+        </div></> : (
+          <div className="manual-action-card">
+            <b>Recommendation approved</b>
+            <p>Your approval has been recorded. No external message was sent automatically.</p>
+            <b>Approved — choose the manual next step</b>
+            {draft ? <>
+              <p>This is a prepared draft only. Nothing has been sent.</p>
+              <div className="draft-preview"><strong>{draft.subject}</strong><pre>{draft.body}</pre></div>
+              <div className="approval-actions">
+                <button className="approve-btn" onClick={() => void copyDraft()}>{copied ? 'Copied' : 'Copy message'}</button>
+                {mailto && <a className="manual-link" href={mailto}>Open email draft</a>}
+                {whatsapp && <a className="manual-link" href={whatsapp} target="_blank" rel="noreferrer">Open WhatsApp</a>}
+              </div>
+              {!mailto && !whatsapp && <small>No buyer contact detail was found in the supplied case documents.</small>}
+            </> : <p>No outreach draft is appropriate for this resolution. The approval was recorded and no external action was taken.</p>}
+          </div>
+        )}
       </div>
     </>
   );
 }
 
-function AgentTab({tab, run}: {tab: string; run: Run | null}) {
+function PaymentPanel({finding, supervisor}: {finding: PaymentFinding | null; supervisor: Run | null}) {
+  if (!finding) return <Empty>Payment reconciliation has not run for this case.</Empty>;
+  const summary = finding.financial_summary;
+  const evidenceById = new Map(finding.evidence.map(item => [item.evidence_id, item]));
   return (
     <>
-      <CardHead title={title(tab)} meta="Specialist result — ask the AI Supervisor for details"/>
-      <p className="prose">Ask the AI Supervisor for the specific {tab} finding or inspect the related agent page. This view shows only review-ready results.</p>
-      {run ? <StatusBadge value={run.lifecycle}/> : <Empty>Start an investigation first.</Empty>}
+      <CardHead title="Payment intelligence" meta={finding.semantic_summary || `Reconciliation for invoice ${finding.invoice_number}`}/>
+      <div className="specialist-summary-grid">
+        <div><span>Invoice amount</span><strong>{money(summary.invoice_amount)}</strong></div>
+        <div><span>Verified paid</span><strong>{money(summary.verified_payments)}</strong></div>
+        <div><span>Unapplied</span><strong>{money(summary.unapplied_payments)}</strong></div>
+        <div className="emphasis"><span>Verified outstanding</span><strong>{money(summary.verified_outstanding)}</strong></div>
+      </div>
+      <div className="calculation-strip">
+        <span>{money(summary.invoice_amount)} invoice</span><b>−</b>
+        <span>{money(summary.verified_payments)} verified payment</span><b>−</b>
+        <span>{money(summary.approved_credits)} credits</span><b>=</b>
+        <strong>{money(summary.verified_outstanding)} outstanding</strong>
+      </div>
+      <h3 className="minor-title">Payment transactions</h3>
+      {finding.payments.length ? (
+        <div className="transaction-list">
+          {finding.payments.map(item => {
+            const source = item.evidence_ids.map(id => evidenceById.get(id)).find(Boolean);
+            return (
+              <article key={item.payment_id} className="transaction-card">
+                <div className="transaction-head">
+                  <div><small>PAYMENT ID</small><strong>{item.payment_id}</strong></div>
+                  <StatusBadge value={item.decision}/>
+                  <div className="transaction-amount"><small>RECORDED</small><strong>{money(item.recorded_amount)}</strong></div>
+                </div>
+                <dl>
+                  <div><dt>Date</dt><dd>{item.payment_date || 'Not supplied'}</dd></div>
+                  <div><dt>Invoice reference</dt><dd>{item.invoice_reference || 'Missing'}</dd></div>
+                  <div><dt>UTR / bank reference</dt><dd>{item.bank_reference || 'Missing'}</dd></div>
+                  <div><dt>Source status</dt><dd>{item.source_status || 'Not supplied'}</dd></div>
+                  <div><dt>Matched amount</dt><dd>{money(item.applied_amount)}</dd></div>
+                  <div><dt>Match confidence</dt><dd>{pct(item.match_confidence)}</dd></div>
+                </dl>
+                <p>{item.reason}</p>
+                {source && <small className="source-citation">{source.document_name}{source.row ? ` · row ${source.row}` : ''} · {source.evidence_id}</small>}
+              </article>
+            );
+          })}
+        </div>
+      ) : <Empty>No payment transaction was supplied. The full invoice remains unreconciled.</Empty>}
+      {finding.unresolved_issues.map(issue => <p className="finding" key={issue}>⚠ {issue}</p>)}
+      {supervisor && <div className="supervisor-decision-strip"><span>Supervisor status</span><b>{translateStatus(supervisor.lifecycle)}</b><p>{supervisor.supervisor_message}</p></div>}
+    </>
+  );
+}
+
+function ContractPanel({finding}: {finding: ContractFinding | null}) {
+  if (!finding) return <Empty>Contract intelligence has not run for this case.</Empty>;
+  const activeRules = finding.rules.filter(rule => rule.status !== 'not_found');
+  return (
+    <>
+      <CardHead title="Contract intelligence" meta={finding.semantic_summary || 'Clause-level commercial reading with source evidence'}/>
+      <div className="contract-status-line"><StatusBadge value={finding.analysis_status}/><span>{activeRules.length} relevant rules found</span><span>{finding.unresolved_issues.length} unresolved questions</span></div>
+      <div className="contract-rule-list">
+        {activeRules.map(rule => (
+          <article key={rule.category}>
+            <div className="contract-rule-head"><div><small>COMMERCIAL RULE</small><h3>{translateStatus(rule.category)}</h3></div><StatusBadge value={rule.status}/></div>
+            {rule.structured_value && <strong className="rule-value">{rule.structured_value}</strong>}
+            <p>{rule.interpretation}</p>
+            {rule.ambiguity_reason && <p className="rule-ambiguity">Needs clarification: {rule.ambiguity_reason}</p>}
+            <div className="rule-footer"><span>{pct(rule.confidence)} confidence</span><span>{rule.evidence_ids.length ? rule.evidence_ids.join(', ') : 'No supporting citation'}</span></div>
+          </article>
+        ))}
+      </div>
+      {!activeRules.length && <Empty>No governing contract clauses were found in the supplied documents.</Empty>}
+      {finding.unresolved_issues.map(issue => <p className="finding" key={issue}>⚠ {issue}</p>)}
+      {finding.missing_categories.length > 0 && <p className="prose"><b>Not found:</b> {finding.missing_categories.map(translateStatus).join(', ')}</p>}
+      <small className="muted">{finding.disclaimer}</small>
+    </>
+  );
+}
+
+function DocumentsPanel({documents}: {documents: {id: string; name: string; size: number}[]}) {
+  return (
+    <>
+      <CardHead title="Source documents" meta={`${documents.length} original files retained for this case`}/>
+      <div className="document-list">
+        {documents.map(document => (
+          <article key={document.id}>
+            <span className="document-type">{document.name.split('.').pop()?.toUpperCase() || 'FILE'}</span>
+            <div><strong>{document.name}</strong><small>{document.id}</small></div>
+            <span>{document.size ? `${Math.max(1, Math.round(document.size / 1024))} KB` : '—'}</span>
+          </article>
+        ))}
+      </div>
+      {!documents.length && <Empty>No source documents are attached.</Empty>}
     </>
   );
 }
@@ -1087,7 +1307,7 @@ function App() {
     const load = async () => {
       try {
         const analysis = await api<DatasetAnalysis>('/demo/analyze', {method: 'POST'});
-        if (!analysis.analysis_complete) throw new Error(`AI analysis completed ${analysis.completed_cases} of ${analysis.total_cases} cases. ${analysis.errors.join(' ')}`);
+        if (!analysis.completed_cases) throw new Error(`AI analysis could not complete any supplied case. ${analysis.errors.join(' ')}`);
         const values = await api<CaseItem[]>('/cases');
         if (!cancelled) {setCases(values); setRefreshToken(v => v + 1)}
       } catch (e) {if (!cancelled) setError((e as Error).message)} finally {if (!cancelled) setLoading(false)}
@@ -1112,10 +1332,20 @@ function App() {
   else if (page === '/cases') view = <AllCases cases={cases} onOpenCase={openCase}/>;
   else if (page.startsWith('/agents/')) view = <AgentPage agent={page.split('/')[2]}/>;
   else if (page === '/supervisor') view = <SupervisorPage cases={cases}/>;
-  else if (page.startsWith('/cases/')) view = <CaseWorkspace caseId={decodeURIComponent(page.split('/')[2])} onRefresh={() => setRefreshToken(v => v + 1)}/>;
+  else if (page.startsWith('/cases/')) {
+    const caseId = decodeURIComponent(page.split('/')[2]);
+    view = <CaseWorkspace caseId={caseId} customer={cases.find(item => item.case_id === caseId)?.customer} onRefresh={() => setRefreshToken(v => v + 1)}/>;
+  }
   else view = <Dashboard refreshToken={refreshToken} onOpenCase={openCase}/>;
 
   return <Shell page={page} setPage={setPage}>{view}</Shell>;
 }
 
-createRoot(document.getElementById('root')!).render(<App/>);
+createRoot(document.getElementById('root')!).render(
+  <BrowserRouter>
+    <Routes>
+      <Route path="/" element={<LandingPage/>}/>
+      <Route path="/dashboard/*" element={<App/>}/>
+    </Routes>
+  </BrowserRouter>,
+);

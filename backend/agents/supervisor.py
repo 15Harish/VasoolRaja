@@ -12,11 +12,15 @@ from core.gemini_resilience import GeminiCircuitBreaker
 from core.settings import get_settings
 from schemas.supervisor import (
     CaseLifecycle,
+    MoneyStuck,
+    MoneyStuckReason,
     SupervisorApprovalRequest,
     SupervisorChatMessage,
     SupervisorChatResponse,
     SupervisorStructuredResponse,
     SupervisorEventType,
+    SupervisorDecision,
+    SupervisorDecisionAction,
     SupervisorRunRequest,
     SupervisorRunResult,
 )
@@ -80,7 +84,7 @@ class SupervisorAgent:
         self.graph = builder.compile()
 
     def run(self, case_id: str, request: SupervisorRunRequest) -> SupervisorRunResult:
-        self.tools.get_case_state(case_id)
+        case = self.tools.get_case_state(case_id)
         self.tools.append_event(
             case_id,
             SupervisorEventType.INVESTIGATION_STARTED,
@@ -99,8 +103,14 @@ class SupervisorAgent:
         }, config={"recursion_limit": 36})
         verification = VERIFICATION_FINDINGS.get(case_id)
         recommendation = RECOVERY_RECOMMENDATIONS.get(case_id)
+        decision, money_stuck, known, missing, blocking = self._decision_summary(
+            case_id, verification, recommendation
+        )
         result = SupervisorRunResult(
             case_id=case_id,
+            customer_name=case.customer or "Unknown Customer",
+            customer_email=case.customer_email,
+            customer_phone=case.customer_phone,
             lifecycle=self.tools.get_case_summary(case_id)["lifecycle"],
             objective=request.objective,
             route=state.get("route", []),
@@ -109,9 +119,116 @@ class SupervisorAgent:
             verification=verification,
             recommendation=recommendation,
             supervisor_message=state.get("supervisor_message", "Investigation completed and awaits review."),
+            decision=decision,
+            what_we_know=known,
+            what_is_missing=missing,
+            blocking_issues=blocking,
+            money_stuck=money_stuck,
+            human_review_required=decision.next_action in {
+                SupervisorDecisionAction.HUMAN_REVIEW,
+                SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT,
+                SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION,
+            },
         )
         SUPERVISOR_RUNS[case_id] = result
         return result
+
+    @staticmethod
+    def _decision_summary(case_id, verification, recommendation):
+        """Build a compact, deterministic decision from validated specialist facts."""
+        payment = PAYMENT_FINDINGS.get(case_id)
+        evidence = EVIDENCE_FINDINGS.get(case_id)
+        financial = verification.financial_state if verification else None
+        missing = list(verification.missing_evidence) if verification else []
+        blocking = list(verification.unresolved_conflicts) if verification else []
+        if payment:
+            blocking.extend(issue for issue in payment.unresolved_issues if issue not in blocking)
+
+        evidence_ids = []
+        if payment:
+            evidence_ids = [citation.evidence_id for citation in payment.evidence]
+        if not evidence_ids and evidence:
+            evidence_ids = sorted({citation.evidence_id for citation in evidence.evidence})
+
+        known: list[str] = []
+        if financial:
+            known = [
+                f"Invoice principal is {financial.invoice_principal}.",
+                f"Verified payments total {financial.verified_payments}.",
+                f"Approved credits total {financial.approved_credits}.",
+                f"Verified outstanding is {financial.verified_outstanding}.",
+            ]
+        elif payment:
+            summary = payment.financial_summary
+            known = [
+                f"Invoice amount is {summary.invoice_amount}.",
+                f"Verified payments total {summary.verified_payments}.",
+                f"Current reconciliation outstanding is {summary.verified_outstanding}.",
+            ]
+
+        if payment and payment.financial_summary.duplicate_payments > 0:
+            reason = MoneyStuckReason.DUPLICATE_PAYMENT
+            amount = payment.financial_summary.duplicate_payments
+            explanation = f"A duplicate-looking payment of {amount} requires review and has not reduced the receivable."
+        elif payment and payment.financial_summary.failed_payments > 0:
+            reason = MoneyStuckReason.FAILED_PAYMENT
+            amount = payment.financial_summary.failed_payments
+            explanation = f"A payment of {amount} failed, so those funds do not reduce the receivable."
+        elif payment and payment.financial_summary.unapplied_payments > 0:
+            missing_reference = any(
+                item.decision.value in {"unmatched", "ambiguous"} and not item.invoice_reference
+                for item in payment.payments
+            )
+            reason = MoneyStuckReason.PAYMENT_REFERENCE_MISSING if missing_reference else MoneyStuckReason.PAYMENT_UNAPPLIED
+            amount = payment.financial_summary.unapplied_payments
+            explanation = f"A completed payment of {amount} cannot be applied to this invoice without additional confirmation."
+        elif any("deduction" in issue.casefold() for issue in blocking):
+            reason = MoneyStuckReason.UNSUPPORTED_DEDUCTION
+            amount = financial.verified_outstanding if financial else payment.financial_summary.verified_outstanding
+            explanation = "A claimed deduction is not sufficiently supported by the supplied contract and evidence."
+        elif blocking:
+            reason = MoneyStuckReason.CONFLICTING_EVIDENCE
+            amount = financial.verified_outstanding if financial else payment.financial_summary.verified_outstanding
+            explanation = "Conflicting evidence prevents the receivable from being treated as final without review."
+        elif missing:
+            reason = MoneyStuckReason.MISSING_DOCUMENT
+            amount = financial.verified_outstanding if financial else payment.financial_summary.verified_outstanding
+            explanation = "Required supporting evidence is missing, so the recoverable amount cannot yet be treated as final."
+        elif financial and financial.verified_outstanding == 0:
+            reason = MoneyStuckReason.FULLY_PAID
+            amount = financial.verified_outstanding
+            explanation = "The supplied evidence shows no verified amount remains to recover."
+        elif financial and financial.verified_payments == 0:
+            reason = MoneyStuckReason.PAYMENT_NOT_MADE
+            amount = financial.verified_outstanding
+            explanation = f"No verified payment reduces the invoice; {amount} remains outstanding."
+        elif financial:
+            reason = MoneyStuckReason.PARTIAL_PAYMENT
+            amount = financial.verified_outstanding
+            explanation = f"The invoice is only partially paid; {amount} remains outstanding after verified adjustments."
+        else:
+            reason = MoneyStuckReason.INSUFFICIENT_EVIDENCE
+            amount = payment.financial_summary.verified_outstanding if payment else 0
+            explanation = "The supplied evidence is insufficient to determine a final recoverable balance."
+
+        money_stuck = MoneyStuck(
+            primary_reason=reason,
+            explanation=explanation,
+            amount_at_risk=amount,
+            evidence_ids=evidence_ids[:12],
+            confidence=0.7 if (blocking or missing) else 1.0,
+        )
+        if not verification:
+            decision = SupervisorDecision(next_action=SupervisorDecisionAction.RUN_AGENT, target_agent="verification")
+        elif missing:
+            decision = SupervisorDecision(next_action=SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT)
+        elif blocking or verification.human_review_required:
+            decision = SupervisorDecision(next_action=SupervisorDecisionAction.HUMAN_REVIEW)
+        elif not recommendation:
+            decision = SupervisorDecision(next_action=SupervisorDecisionAction.PROCEED_TO_STRATEGY, target_agent="recovery_strategy")
+        else:
+            decision = SupervisorDecision(next_action=SupervisorDecisionAction.REQUEST_APPROVAL)
+        return decision, money_stuck, known, missing, blocking
 
     @staticmethod
     def _plan(state: WorkflowState) -> WorkflowState:

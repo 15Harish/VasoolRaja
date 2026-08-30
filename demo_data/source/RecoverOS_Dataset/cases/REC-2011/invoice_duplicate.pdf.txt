@@ -1,0 +1,9 @@
+CANCELLATION RECORD
+
+Reference: INV-201101-B
+PO Reference: PO-201101
+Status: cancelled before issue; no receivable was created.
+
+This system reprocessing record is retained for audit only. The approved
+commercial invoice for this delivery is INV-201101. No payment, tax, or
+collection action is associated with this cancelled record.

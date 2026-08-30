@@ -8,7 +8,7 @@ Quantity Delivered: 1,000
 Quantity Accepted: 950
 Damaged Quantity: 50
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Madurai Textile Machinery
 Acceptance Status: PARTIALLY ACCEPTED (50 units damaged in transit)
 Remarks: Damage reported and photographed at receiving dock; quality
 adjustment credit note requested separately.

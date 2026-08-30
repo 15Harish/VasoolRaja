@@ -5,7 +5,7 @@ Invoice Date: 01 July 2026
 Due Date: 30 August 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Krishna Electrical Systems Pvt Ltd
 PO Number: PO-20055
 
 Line Items:

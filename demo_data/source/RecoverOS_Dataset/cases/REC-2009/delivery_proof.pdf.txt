@@ -8,5 +8,5 @@ Quantity Delivered: 400
 Quantity Accepted: 400
 Damaged Quantity: 0
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Rajkot Engineering Traders
 Acceptance Status: FULLY ACCEPTED

@@ -17,7 +17,11 @@ class PaymentCaseSourceError(ValueError):
 
 
 def parse_amount(value: str) -> Decimal:
-    cleaned = re.sub(r"[^0-9,.-]", "", str(value))
+    # Remove common currency labels before retaining decimal punctuation. A
+    # value such as ``Rs.9,44,000.00`` otherwise leaves the abbreviation's dot
+    # behind and becomes the invalid numeric string ``.944000.00``.
+    without_currency = re.sub(r"(?i)\b(?:rs|inr)\.?\s*", "", str(value))
+    cleaned = re.sub(r"[^0-9,.-]", "", without_currency)
     if cleaned.count(","):
         cleaned = cleaned.replace(",", "")
     try:

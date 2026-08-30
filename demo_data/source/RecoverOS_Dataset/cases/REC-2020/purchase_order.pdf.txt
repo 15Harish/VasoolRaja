@@ -1,0 +1,9 @@
+PURCHASE ORDER
+
+PO Number: PO-202099
+Buyer: Coastal Retail Fixtures Ltd
+Seller: Bharat Precision Tools Pvt Ltd
+
+Approved Quantity: 500 units
+Approved Unit Price: Rs.1,600.00
+Approved Total: Rs.8,00,000.00 (excl. GST)

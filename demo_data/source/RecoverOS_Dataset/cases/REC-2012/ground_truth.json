@@ -1,0 +1,20 @@
+{
+  "case_id": "REC-2012",
+  "primary_category": "FULLY_SETTLED",
+  "secondary_categories": [],
+  "invoice_amount": 590000,
+  "actual_paid": 590000,
+  "verified_outstanding": 0,
+  "customer_claim": null,
+  "claim_valid": true,
+  "actual_reason": "FULLY_SETTLED",
+  "recommended_action": "CLOSE_CASE",
+  "evidence": [
+    {"document": "purchase_order.pdf", "fact": "PO-201202 approved 1000 units at Rs.500.00 each"},
+    {"document": "delivery_proof.pdf", "fact": "1000 units were delivered and accepted by an authorized receiver"},
+    {"document": "invoice.pdf", "fact": "INV-201202 bills the approved 1000 units for Rs.5,90,000 including GST"},
+    {"document": "payments.csv", "fact": "TX-12001 matches INV-201202 for the full amount"}
+  ],
+  "confidence": "MEDIUM",
+  "notes": "INV-201202 is a clean, fully paid invoice for the approved, delivered, and accepted quantity. No amount remains recoverable."
+}

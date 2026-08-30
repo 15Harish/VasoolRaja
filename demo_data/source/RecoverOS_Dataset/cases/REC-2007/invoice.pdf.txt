@@ -5,7 +5,7 @@ Invoice Date: 10 June 2026
 Due Date: 09 August 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Pune Industrial Components Pvt Ltd
 PO Number: PO-20077
 
 Line Items:

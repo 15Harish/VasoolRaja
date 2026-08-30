@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from decimal import Decimal
 from enum import Enum
 from typing import Literal
 
@@ -26,6 +27,49 @@ class CaseLifecycle(str, Enum):
     CONFLICT_DETECTED = "conflict_detected"
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
     VERIFICATION_UNRESOLVED = "verification_unresolved"
+
+
+class SupervisorDecisionAction(str, Enum):
+    RUN_AGENT = "RUN_AGENT"
+    RETRY_AGENT = "RETRY_AGENT"
+    SKIP_AGENT = "SKIP_AGENT"
+    REQUEST_MISSING_DOCUMENT = "REQUEST_MISSING_DOCUMENT"
+    REQUEST_PAYMENT_CONFIRMATION = "REQUEST_PAYMENT_CONFIRMATION"
+    RECONCILE_CONFLICT = "RECONCILE_CONFLICT"
+    VERIFY = "VERIFY"
+    HUMAN_REVIEW = "HUMAN_REVIEW"
+    PROCEED_TO_STRATEGY = "PROCEED_TO_STRATEGY"
+    REQUEST_APPROVAL = "REQUEST_APPROVAL"
+    EXECUTE_APPROVED_ACTION = "EXECUTE_APPROVED_ACTION"
+    RESOLVE_CASE = "RESOLVE_CASE"
+
+
+class MoneyStuckReason(str, Enum):
+    PAYMENT_NOT_MADE = "PAYMENT_NOT_MADE"
+    PAYMENT_UNAPPLIED = "PAYMENT_UNAPPLIED"
+    PAYMENT_REFERENCE_MISSING = "PAYMENT_REFERENCE_MISSING"
+    PARTIAL_PAYMENT = "PARTIAL_PAYMENT"
+    DUPLICATE_PAYMENT = "DUPLICATE_PAYMENT"
+    FAILED_PAYMENT = "FAILED_PAYMENT"
+    UNSUPPORTED_DEDUCTION = "UNSUPPORTED_DEDUCTION"
+    CONFLICTING_EVIDENCE = "CONFLICTING_EVIDENCE"
+    MISSING_DOCUMENT = "MISSING_DOCUMENT"
+    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+    FULLY_PAID = "FULLY_PAID"
+    UNKNOWN = "UNKNOWN"
+
+
+class SupervisorDecision(BaseModel):
+    next_action: SupervisorDecisionAction
+    target_agent: str | None = None
+
+
+class MoneyStuck(BaseModel):
+    primary_reason: MoneyStuckReason
+    explanation: str
+    amount_at_risk: Decimal = Decimal("0")
+    evidence_ids: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=1.0, ge=0, le=1)
 
 
 class SupervisorEventType(str, Enum):
@@ -69,6 +113,9 @@ class SupervisorRunRequest(RecoveryContextRequest):
 
 class SupervisorRunResult(BaseModel):
     case_id: str
+    customer_name: str = "Unknown Customer"
+    customer_email: str | None = None
+    customer_phone: str | None = None
     lifecycle: CaseLifecycle
     objective: str
     route: list[str]
@@ -78,6 +125,13 @@ class SupervisorRunResult(BaseModel):
     recommendation: RecoveryRecommendation | None = None
     approval_required: bool = True
     supervisor_message: str
+    decision: SupervisorDecision | None = None
+    what_we_know: list[str] = Field(default_factory=list)
+    what_is_missing: list[str] = Field(default_factory=list)
+    blocking_issues: list[str] = Field(default_factory=list)
+    money_stuck: MoneyStuck | None = None
+    human_review_required: bool = False
+    consequential_action_executed: bool = False
 
 
 class SupervisorChatRequest(BaseModel):

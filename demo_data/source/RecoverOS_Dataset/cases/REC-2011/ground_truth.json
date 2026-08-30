@@ -1,0 +1,20 @@
+{
+  "case_id": "REC-2011",
+  "primary_category": "FULLY_SETTLED",
+  "secondary_categories": [],
+  "invoice_amount": 944000,
+  "actual_paid": 944000,
+  "verified_outstanding": 0,
+  "customer_claim": null,
+  "claim_valid": true,
+  "actual_reason": "FULLY_SETTLED",
+  "recommended_action": "CLOSE_CASE",
+  "evidence": [
+    {"document": "invoice.pdf", "fact": "INV-201101 for Rs.9,44,000 is issued against PO-201101"},
+    {"document": "delivery_proof.pdf", "fact": "400 units were delivered and accepted"},
+    {"document": "payments.csv", "fact": "TX-11001 matches INV-201101 for the full amount"},
+    {"document": "communications/email_02.txt", "fact": "Seller confirms the account is settled"}
+  ],
+  "confidence": "HIGH",
+  "notes": "INV-201101 is a clean, fully paid and accepted delivery. No amount remains recoverable."
+}

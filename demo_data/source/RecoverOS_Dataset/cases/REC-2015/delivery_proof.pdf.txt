@@ -1,0 +1,10 @@
+DELIVERY NOTE / GOODS RECEIPT
+
+PO Reference: PO-201505
+Invoice Reference: INV-201505
+Expected Delivery: 12 May 2026
+Actual Delivery: 12 May 2026
+Quantity Ordered: 1000 units
+Quantity Delivered: 1000 units
+Quantity Accepted: 1000 units
+Acceptance Status: ACCEPTED, signed by warehouse receiver.

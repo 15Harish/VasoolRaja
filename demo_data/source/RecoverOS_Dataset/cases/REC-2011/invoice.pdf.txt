@@ -1,0 +1,16 @@
+TAX INVOICE
+
+Invoice No: INV-201101
+Invoice Date: 02 July 2026
+Due Date: 31 August 2026
+PO Reference: PO-201101
+
+Seller: Nandhi Forge Components Pvt Ltd
+Buyer: Skyline Auto Distributors Ltd
+
+Line Items:
+  400 units x Rs.2,000.00 = Rs.8,00,000.00
+  GST @18%                = Rs.1,44,000.00
+  Total                   = Rs.9,44,000.00
+
+Payment Terms: Net 60 from invoice date.

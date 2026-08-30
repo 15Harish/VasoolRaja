@@ -1,0 +1,23 @@
+{
+  "case_id": "REC-2016",
+  "primary_category": "NO_RESPONSE",
+  "secondary_categories": [],
+  "invoice_amount": 1000000,
+  "actual_paid": 0,
+  "verified_outstanding": 1000000,
+  "customer_claim": {
+    "type": "none",
+    "amount": 0
+  },
+  "claim_valid": true,
+  "actual_reason": "NO_RESPONSE",
+  "recommended_action": "ESCALATE",
+  "evidence": [
+    {"document": "invoice.pdf", "fact": "INV-201606 for Rs.10,00,000, due 31 May 2026, fully delivered and accepted per delivery_proof.pdf"},
+    {"document": "communications/email_01.txt", "fact": "First reminder sent 05 June 2026, no reply on file"},
+    {"document": "communications/email_02.txt", "fact": "Second reminder sent 20 June 2026, explicitly noting no response to the first, still no reply on file"},
+    {"document": "contract.pdf", "fact": "Contract's escalation clause permits escalation after two unanswered written reminders 14+ days apart"}
+  ],
+  "confidence": "HIGH",
+  "notes": "There is no dispute, no deduction claim, and no communication from the buyer at all -- delivery is fully accepted and the amount is entirely undisputed on the documents available. Two reminders have gone unanswered, which under the contract's own escalation clause justifies moving to escalation rather than a third routine reminder."
+}

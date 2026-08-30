@@ -26,6 +26,6 @@ class Recommendation(BaseModel):
 class TimelineEvent(BaseModel):
     agent: str; status: str; message: str; at: datetime=Field(default_factory=lambda: datetime.now(timezone.utc))
 class CaseState(BaseModel):
-    case_id: str; customer: str; invoice: Invoice|None=None; contract: ContractTerms|None=None; payments: list[Payment]=Field(default_factory=list); credit_notes: list[CreditNote]=Field(default_factory=list)
+    case_id: str; customer: str; customer_email: str|None=None; customer_phone: str|None=None; invoice: Invoice|None=None; contract: ContractTerms|None=None; payments: list[Payment]=Field(default_factory=list); credit_notes: list[CreditNote]=Field(default_factory=list)
     documents: list[dict]=Field(default_factory=list); evidence: list[Evidence]=Field(default_factory=list); disputes: list[str]=Field(default_factory=list); agent_findings: dict[str, dict]=Field(default_factory=dict)
     conflicts: list[Conflict]=Field(default_factory=list); verification: VerificationResult=Field(default_factory=VerificationResult); recovery_options: list[str]=Field(default_factory=list); final_recommendation: Recommendation|None=None; human_approval: str|None=None; timeline: list[TimelineEvent]=Field(default_factory=list)

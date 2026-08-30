@@ -1,0 +1,23 @@
+{
+  "case_id": "REC-2020",
+  "primary_category": "EXTRACTION_STRESS_TEST",
+  "secondary_categories": ["OCR_REQUIRED", "ROTATED_DOCUMENT", "POOR_SCAN_QUALITY"],
+  "invoice_amount": 944000,
+  "actual_paid": 0,
+  "verified_outstanding": 944000,
+  "customer_claim": {
+    "type": "none",
+    "amount": 0
+  },
+  "claim_valid": true,
+  "actual_reason": "NO_PAYMENT",
+  "recommended_action": "COLLECT",
+  "evidence": [
+    {"document": "invoice_scanned_clean.pdf", "fact": "Image-only PDF; requires OCR to extract Invoice No INV-202099, Total Rs.9,44,000.00"},
+    {"document": "invoice_scanned_rotated_90.pdf", "fact": "Same content, physically rotated 90 degrees before rendering"},
+    {"document": "invoice_scanned_poor_quality.pdf", "fact": "Same content with added scan noise/resolution loss"},
+    {"document": "communications/email_01.txt", "fact": "Buyer confirms receipt of the invoice and raises no dispute"}
+  ],
+  "confidence": "HIGH",
+  "notes": "The commercial facts of this case are intentionally simple (undisputed invoice, no payment yet) because its purpose is to test extraction robustness, not reasoning difficulty. Score this case primarily on whether the pipeline correctly extracts Invoice No, dates, and the Rs.9,44,000.00 total from all three scanned variants, with appropriately lower confidence on the rotated and poor-quality variants."
+}

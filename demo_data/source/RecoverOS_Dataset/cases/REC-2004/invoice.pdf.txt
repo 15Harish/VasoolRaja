@@ -5,7 +5,7 @@ Invoice Date: 01 May 2026
 Due Date: 30 June 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Bharat Agro Machinery Pvt Ltd
 PO Number: PO-20044
 
 Line Items:

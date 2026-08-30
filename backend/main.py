@@ -75,6 +75,7 @@ recovery_strategist = RecoveryStrategistAgent()
 supervisor_agent = SupervisorAgent()
 evidence_agent = EvidenceAgent()
 dataset_analysis_lock = Lock()
+DATASET_ANALYSIS_ATTEMPTED: set[str] = set()
 
 
 class CaseCreate(BaseModel):
@@ -153,14 +154,18 @@ def _clear_runtime_stores() -> None:
         SUPERVISOR_EVENTS, SUPERVISOR_RUNS, VERIFICATION_FINDINGS,
     ):
         store.clear()
+    DATASET_ANALYSIS_ATTEMPTED.clear()
 
 
 @app.post("/api/v1/demo/analyze", response_model=DatasetAnalysisResult)
 def analyze_supplied_dataset() -> DatasetAnalysisResult:
-    """Idempotently seed and investigate only the ten approved REC dataset cases."""
+    """Idempotently seed and investigate every safely discovered REC dataset case."""
     with dataset_analysis_lock:
-        expected = {f"REC-{number}" for number in range(2001, 2011)}
-        already_complete = set(CASES) == expected and expected.issubset(SUPERVISOR_RUNS)
+        # Discover the expected set from the safe manifest instead of freezing the
+        # demo at its original ten cases. Ground-truth files remain quarantined by
+        # ``make_demo_cases`` and are never read on this production-facing path.
+        expected = {state.case_id for state in make_demo_cases()}
+        already_complete = set(CASES) == expected and DATASET_ANALYSIS_ATTEMPTED == expected
         if not already_complete:
             _clear_runtime_stores()
             for state in make_demo_cases():
@@ -171,6 +176,8 @@ def analyze_supplied_dataset() -> DatasetAnalysisResult:
                     supervisor_agent.run(case_id, SupervisorRunRequest(days_overdue=45))
                 except (SupervisorToolError, ValueError) as exc:
                     errors.append(f"{case_id}: {exc}")
+                finally:
+                    DATASET_ANALYSIS_ATTEMPTED.add(case_id)
         else:
             errors = []
 
@@ -194,7 +201,7 @@ def analyze_supplied_dataset() -> DatasetAnalysisResult:
             total_cases=len(CASES),
             completed_cases=completed,
             failed_cases=len(CASES) - completed,
-            analysis_complete=completed == len(CASES) == 10,
+            analysis_complete=bool(CASES) and completed == len(CASES) == len(expected),
             cases=statuses,
             errors=errors,
         )

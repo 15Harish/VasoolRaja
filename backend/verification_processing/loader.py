@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from document_processing.parser import parse_document
+from document_processing.parser import SUPPORTED_SUFFIXES, parse_document
 from schemas.verification import SourcePageSnapshot, VerificationSource
 
 
@@ -14,7 +14,11 @@ def raw_case_paths(case_dir: Path) -> list[Path]:
     return sorted(
         path
         for path in case_dir.rglob("*")
-        if path.is_file() and path.name.casefold() not in EVALUATOR_ONLY_NAMES
+        if (
+            path.is_file()
+            and path.name.casefold() not in EVALUATOR_ONLY_NAMES
+            and path.suffix.lower() in SUPPORTED_SUFFIXES
+        )
     )
 
 

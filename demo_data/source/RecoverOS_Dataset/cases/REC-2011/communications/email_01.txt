@@ -1,0 +1,13 @@
+From: accounts@skylineauto.com
+To: receivables@nandhiforge.com
+Date: 15 July 2026
+Subject: Payment confirmation for INV-201101
+
+Hello,
+
+We confirm payment of Rs.9,44,000 against INV-201101 for PO-201101. The
+delivery was accepted at our Chennai warehouse and the UTR is UTR-201101A.
+Please mark the account settled.
+
+Regards,
+Accounts Payable, Skyline Auto Distributors

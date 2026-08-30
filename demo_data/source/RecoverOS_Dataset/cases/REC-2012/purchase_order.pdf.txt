@@ -1,0 +1,12 @@
+PURCHASE ORDER
+
+PO Number: PO-201202
+Buyer: Anna Nagar Retail Warehousing Ltd
+Seller: Kaveri Industrial Supplies Pvt Ltd
+
+Approved Quantity: 1000 units
+Approved Unit Price: Rs.500.00
+Approved Total: Rs.5,00,000.00 (excl. GST)
+
+Delivery Requirement: Single delivery to Anna Nagar warehouse, receiver
+signature required on delivery note.

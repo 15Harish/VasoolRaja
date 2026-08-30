@@ -1,0 +1,9 @@
+PURCHASE ORDER
+
+PO Number: PO-201303
+Buyer: Deccan Machine Tools Ltd
+Seller: Vellore Casting Works Pvt Ltd
+
+Approved Quantity: 200 units
+Approved Unit Price: Rs.5,000.00
+Approved Total: Rs.10,00,000.00

@@ -1,0 +1,8 @@
+CUSTOMER INSPECTION REPORT
+
+Invoice Reference: INV-201303
+Report Date: 21 June 2026 (18 calendar days after delivery of 03 June 2026)
+Claim Type: Quality Defect
+Claimed Amount: Rs.1,50,000
+Finding: 30 of 200 units found to have surface casting defects during
+line assembly.

@@ -5,7 +5,7 @@ Invoice Date: 05 July 2026
 Due Date: 03 September 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Madurai Textile Machinery Ltd
 PO Number: PO-20066
 
 Line Items:

@@ -12,6 +12,6 @@ Quantity Delivered: 200
 Quantity Accepted: 200
 Damaged Quantity: 0
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Bharat Agro Machinery
 Acceptance Status: FULLY ACCEPTED
 Remarks: Significant delay of 15 days versus agreed schedule.

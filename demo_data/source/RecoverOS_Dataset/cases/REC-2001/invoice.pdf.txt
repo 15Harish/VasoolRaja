@@ -5,7 +5,7 @@ Invoice Date: 05 April 2026
 Due Date: 04 June 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Sri Lakshmi Engineering Works Pvt Ltd
 
 PO Number: PO-20011
 

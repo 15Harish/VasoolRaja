@@ -5,7 +5,7 @@ Invoice Date: 10 June 2026
 Due Date: 09 August 2026
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Kovai Industrial Supplies Pvt Ltd
 PO Number: PO-20033
 
 Line Items:

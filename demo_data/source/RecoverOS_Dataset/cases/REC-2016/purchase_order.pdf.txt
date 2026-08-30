@@ -1,0 +1,9 @@
+PURCHASE ORDER
+
+PO Number: PO-201606
+Buyer: Coimbatore Metal Traders Ltd
+Seller: Salem Fabrication Works Pvt Ltd
+
+Approved Quantity: 300 units
+Approved Unit Price: Rs.3,000.00
+Approved Total: Rs.9,00,000.00 (excl. GST)

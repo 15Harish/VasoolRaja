@@ -1,0 +1,16 @@
+TAX INVOICE
+
+Invoice No: INV-201505
+Invoice Date: 10 May 2026
+Due Date: 09 July 2026
+PO Reference: PO-201505
+
+Seller: Madurai Textile Components Pvt Ltd
+Buyer: Northgate Home Furnishings Ltd
+
+Line Items:
+  1000 units x Rs.900.00 = Rs.9,00,000.00
+  GST @11.11% (effective) = Rs.1,00,000.00
+  Total                    = Rs.10,00,000.00
+
+Payment Terms: Net 60 from invoice date.

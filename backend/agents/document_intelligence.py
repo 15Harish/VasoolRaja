@@ -65,6 +65,8 @@ class DocumentIntelligenceAgent:
                 document_name=path.name,
                 document_type=kind,
                 classification_confidence=classification_confidence,
+                # Preserve the explicit unavailable state so downstream review
+                # can distinguish absent OCR tooling from a malformed document.
                 extraction_status="ocr_unavailable" if parsed.ocr_attempted and not parsed.ocr_available else "failed",
                 extraction_method=method,
                 missing_fields=self._required_fields(kind),
@@ -219,6 +221,7 @@ class DocumentIntelligenceAgent:
             ("po_date", r"(?im)^\s*PO\s+Date\s*:\s*([^\n]+)"),
             ("total_amount", r"(?im)^\s*Total\s+Amount\s*:\s*([^\n]+)"),
             ("total_amount", r"(?im)^\s*Grand\s+Total\s*:\s*([^\n]+)"),
+            ("total_amount", r"(?im)^\s*Total(?:\s*\([^)]*\))?\s*(?::|=)\s*([^\n]+)"),
             ("total_amount", r"(?im)^[ \t]*Invoice[ \t]+Amount[ \t]*\r?$\n[ \t]*([^\r\n]+)"),
             ("total_amount", r'(?i)"total_amount"\s*:\s*([\d.]+)'),
             ("base_amount", r"(?im)^\s*Base\s+Amount[^:]*:\s*([^\n]+)"),

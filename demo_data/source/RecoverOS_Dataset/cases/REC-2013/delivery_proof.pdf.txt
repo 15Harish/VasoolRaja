@@ -1,0 +1,13 @@
+DELIVERY NOTE / GOODS RECEIPT
+
+PO Reference: PO-201303
+Invoice Reference: INV-201303
+Expected Delivery: 03 June 2026
+Actual Delivery: 03 June 2026
+
+Quantity Ordered: 200 units
+Quantity Delivered: 200 units
+Quantity Accepted: 200 units
+Damaged Quantity: 0 (at time of receipt)
+
+Acceptance Status: ACCEPTED, signed by warehouse receiver.

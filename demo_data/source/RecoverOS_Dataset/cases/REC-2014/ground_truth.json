@@ -1,0 +1,22 @@
+{
+  "case_id": "REC-2014",
+  "primary_category": "CUSTOMER_DISPUTE",
+  "secondary_categories": ["CONFLICTING_DOCUMENTS"],
+  "invoice_amount": 560500,
+  "actual_paid": 0,
+  "verified_outstanding": "UNKNOWN -- ranges from approx. Rs.4,50,000 (PO basis, excl. GST) to Rs.5,60,500 (contract basis, incl. GST) pending resolution of which document governs",
+  "customer_claim": {
+    "type": "commercial_terms_conflict",
+    "amount": 0
+  },
+  "claim_valid": "UNKNOWN",
+  "actual_reason": "CONFLICTING_DOCUMENTS",
+  "recommended_action": "REQUEST_MORE_EVIDENCE",
+  "evidence": [
+    {"document": "contract.pdf", "fact": "CONTRACT-2014 fixes the unit price at Rs.950.00 and payment terms at Net 60"},
+    {"document": "purchase_order.pdf", "fact": "PO-201404, issued after the contract and separately signed by buyer procurement, states Rs.900.00/unit and Net 30, with no amendment or precedence clause referenced on either document"},
+    {"document": "communications/email_02.txt", "fact": "Seller's own receivables team confirms it cannot locate a signed amendment reconciling the two documents"}
+  ],
+  "confidence": "LOW",
+  "notes": "This is a genuine, unresolved conflict between two validly executed documents -- not a case of one party being clearly wrong. Neither the contract price nor the PO price should be treated as automatically controlling without further evidence (e.g. a signed amendment, or an established course-of-dealing precedent). The correct action is to request the missing reconciling document rather than assert either figure as the verified outstanding amount."
+}

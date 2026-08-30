@@ -1,0 +1,16 @@
+DELIVERY NOTE / GOODS RECEIPT
+
+PO Number: PO-201202
+Invoice Reference: INV-201202
+Expected Delivery Date: 08 July 2026
+Actual Delivery Date: 08 July 2026
+
+Quantity Ordered: 1000 units
+Quantity Delivered: 1000 units
+Quantity Accepted: 1000 units
+Damaged Quantity: 0
+
+Acceptance Status: ACCEPTED -- countersigned by the authorized receiver at
+Anna Nagar warehouse on 08 July 2026.
+
+Remarks: Delivery accepted in full with no damage recorded.

@@ -12,6 +12,6 @@ Quantity Delivered: 500
 Quantity Accepted: 500
 Damaged Quantity: 0
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Kovai Industrial Supplies
 Acceptance Status: FULLY ACCEPTED
 Remarks: Minor 2-day delay, goods otherwise in good order.

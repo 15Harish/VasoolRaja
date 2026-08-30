@@ -27,7 +27,10 @@ def _normalise(value: str) -> str:
 
 
 def _amount(value: str) -> Decimal | None:
-    cleaned = re.sub(r"[^0-9,.-]", "", value).replace(",", "")
+    # Strip currency markers before keeping decimal punctuation: retaining the
+    # dot in ``Rs.`` would otherwise produce values such as ``.944000.00``.
+    cleaned = re.sub(r"(?i)\b(?:rs|inr)\.?", "", value)
+    cleaned = re.sub(r"[^0-9,.-]", "", cleaned).replace(",", "")
     try:
         return Decimal(cleaned) if cleaned else None
     except InvalidOperation:

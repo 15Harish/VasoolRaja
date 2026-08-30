@@ -1,0 +1,9 @@
+PURCHASE ORDER
+
+PO Number: PO-201505
+Buyer: Northgate Home Furnishings Ltd
+Seller: Madurai Textile Components Pvt Ltd
+
+Approved Quantity: 1000 units
+Approved Unit Price: Rs.900.00
+Approved Total: Rs.9,00,000.00 (excl. GST)

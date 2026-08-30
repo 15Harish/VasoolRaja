@@ -1,0 +1,15 @@
+From: receivables@vellorecasting.com
+To: quality@deccanmachine.com
+Date: 22 June 2026
+Subject: RE: Quality issue on INV-201303 shipment
+
+Per Clause on Quality Acceptance in CONTRACT-2013, objections must be
+raised within 10 days of delivery (by 13 June 2026). Your report is dated
+21 June, 18 days after delivery, so the objection window has lapsed. We
+are unable to accept this deduction on that basis. Separately, we note a
+payment attempt of Rs.8,50,000 against this invoice failed on our end --
+please confirm and retry, as this amount is undisputed regardless of the
+quality question.
+
+Regards,
+Receivables Team, Vellore Casting Works

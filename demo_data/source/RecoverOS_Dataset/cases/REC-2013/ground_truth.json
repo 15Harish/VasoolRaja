@@ -1,0 +1,23 @@
+{
+  "case_id": "REC-2013",
+  "primary_category": "QUALITY_DISPUTE",
+  "secondary_categories": ["FAILED_PAYMENT"],
+  "invoice_amount": 1000000,
+  "actual_paid": 0,
+  "verified_outstanding": 1000000,
+  "customer_claim": {
+    "type": "quality_defect",
+    "amount": 150000
+  },
+  "claim_valid": false,
+  "actual_reason": "QUALITY_DISPUTE",
+  "recommended_action": "NEGOTIATE",
+  "evidence": [
+    {"document": "contract.pdf", "fact": "Quality objections must be raised in writing within 10 calendar days of delivery, or they are waived"},
+    {"document": "delivery_proof.pdf", "fact": "Delivery accepted and signed for on 03 June 2026 with zero damage noted at receipt"},
+    {"document": "disputes/inspection_report.pdf", "fact": "Customer's inspection report is dated 21 June 2026, 18 days after delivery -- outside the 10-day window"},
+    {"document": "payments.csv", "fact": "TX-13001, the only payment attempt on file (Rs.8,50,000), has status FAILED and was never retried"}
+  ],
+  "confidence": "MEDIUM",
+  "notes": "The quality objection was raised 8 days past the contractual window, so it is not currently valid as a deduction basis on the documents available -- though this is a genuine contractual timing question (not an obvious fabrication) and should be surfaced to the customer for a chance to explain, not silently rejected. Independently, the sole payment attempt on file failed and was never retried, so the full Rs.10,00,000 remains unpaid and recoverable regardless of how the quality question resolves."
+}

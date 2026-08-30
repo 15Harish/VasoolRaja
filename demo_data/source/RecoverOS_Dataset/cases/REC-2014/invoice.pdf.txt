@@ -1,0 +1,16 @@
+TAX INVOICE
+
+Invoice No: INV-201404
+Invoice Date: 05 July 2026
+Due Date: 03 September 2026
+PO Reference: PO-201404
+
+Seller: Trichy Sheet Metal Pvt Ltd
+Buyer: Horizon Appliance Manufacturing Ltd
+
+Line Items:
+  500 units x Rs.950.00 = Rs.4,75,000.00
+  GST @18%               = Rs.85,500.00
+  Total                  = Rs.5,60,500.00
+
+Payment Terms: Net 60 from invoice date (per Contract CONTRACT-2014).

@@ -1,0 +1,11 @@
+PURCHASE ORDER
+
+PO Number: PO-201101
+Buyer: Skyline Auto Distributors Ltd
+Seller: Nandhi Forge Components Pvt Ltd
+
+Approved Quantity: 400 units
+Approved Unit Price: Rs.2,000.00
+Approved Total: Rs.8,00,000.00 (excl. GST)
+
+Delivery Requirement: Single consolidated delivery to Chennai warehouse.

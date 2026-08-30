@@ -12,6 +12,6 @@ Quantity Delivered: 500
 Quantity Accepted: 500
 Damaged Quantity: 0
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Pune Industrial Components
 Acceptance Status: FULLY ACCEPTED
 Remarks: Minor 3-day delay only; no quality issues noted.

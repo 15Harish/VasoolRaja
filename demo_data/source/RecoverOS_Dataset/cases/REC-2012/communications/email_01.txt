@@ -1,0 +1,13 @@
+From: procurement@annanagarretail.com
+To: accounts@kaveriindustrial.com
+Date: 14 July 2026
+Subject: Payment confirmation for INV-201202
+
+Hello,
+
+We confirm the accepted delivery of 1000 units against PO-201202 and have
+paid INV-201202 in full for Rs.5,90,000. The remittance reference is
+UTR-201202A. Please mark the account settled.
+
+Regards,
+Procurement, Anna Nagar Retail Warehousing

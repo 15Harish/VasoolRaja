@@ -1,0 +1,16 @@
+TAX INVOICE
+
+Invoice No: INV-201202
+Invoice Date: 10 July 2026
+Due Date: 08 September 2026
+PO Reference: PO-201202
+
+Seller: Kaveri Industrial Supplies Pvt Ltd
+Buyer: Anna Nagar Retail Warehousing Ltd
+
+Line Items:
+  1000 units x Rs.500.00 = Rs.5,00,000.00
+  GST @18%                = Rs.90,000.00
+  Total                   = Rs.5,90,000.00
+
+Payment Terms: Net 60 from invoice date.

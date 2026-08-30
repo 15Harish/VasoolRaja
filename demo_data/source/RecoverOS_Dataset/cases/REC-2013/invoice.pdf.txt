@@ -1,0 +1,15 @@
+TAX INVOICE
+
+Invoice No: INV-201303
+Invoice Date: 01 June 2026
+Due Date: 31 July 2026
+PO Reference: PO-201303
+
+Seller: Vellore Casting Works Pvt Ltd
+Buyer: Deccan Machine Tools Ltd
+
+Line Items:
+  200 units x Rs.5,000.00 = Rs.10,00,000.00
+  Total (GST already included in agreed unit price) = Rs.10,00,000.00
+
+Payment Terms: Net 60 from invoice date.

@@ -1,0 +1,14 @@
+PURCHASE ORDER
+
+PO Number: PO-201404
+Buyer: Horizon Appliance Manufacturing Ltd
+Seller: Trichy Sheet Metal Pvt Ltd
+Issued: 28 June 2026
+
+Approved Quantity: 500 units
+Approved Unit Price: Rs.900.00 per unit
+Approved Total: Rs.4,50,000.00 (excl. GST)
+Payment Terms (as stated on this PO): Net 30 from invoice date.
+
+Note: This PO's unit price and payment terms differ from CONTRACT-2014 on
+file; no amendment or precedence clause is attached to either document.

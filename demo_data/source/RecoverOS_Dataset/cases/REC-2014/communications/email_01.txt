@@ -1,0 +1,14 @@
+From: accounts@horizonappliance.com
+To: receivables@trichysheetmetal.com
+Date: 12 July 2026
+Subject: Invoice INV-201404 does not match our PO
+
+Hello,
+
+INV-201404 bills us at Rs.950/unit with Net 60 terms. Our approved
+PO-201404, which our procurement team signed, states Rs.900/unit with
+Net 30 terms. We will hold payment until this is reconciled -- please
+confirm which terms actually apply.
+
+Regards,
+Accounts, Horizon Appliance Manufacturing

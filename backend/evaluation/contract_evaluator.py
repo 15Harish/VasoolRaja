@@ -14,9 +14,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET_ROOT = PROJECT_ROOT / "demo_data" / "source" / "RecoverOS_Dataset" / "cases"
 HOLDOUT_CASE_IDS = ("REC-2007", "REC-2009")
 DEV_CASE_IDS = tuple(
-    case_id
-    for case_id in sorted(path.name for path in DATASET_ROOT.iterdir() if path.is_dir())
-    if case_id not in HOLDOUT_CASE_IDS
+    f"REC-{number}" for number in range(2001, 2011)
+    if f"REC-{number}" not in HOLDOUT_CASE_IDS
 )
 
 # Curated evaluator-only clause labels; production code cannot import this module.

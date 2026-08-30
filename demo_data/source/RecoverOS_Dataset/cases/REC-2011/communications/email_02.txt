@@ -1,0 +1,10 @@
+From: receivables@nandhiforge.com
+To: accounts@skylineauto.com
+Date: 16 July 2026
+Subject: RE: Payment confirmation for INV-201101
+
+Confirmed. We matched UTR-201101A to INV-201101 for Rs.9,44,000 and have
+marked the invoice settled. Thank you for the completed payment.
+
+Regards,
+Receivables Team, Nandhi Forge Components

@@ -2,7 +2,7 @@ PURCHASE ORDER
 
 PO Number: PO-20022
 PO Date: 25 January 2026
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Chennai Precision Components Pvt Ltd
 Seller: ABC Components Pvt Ltd
 
 Item: Industrial Motors
@@ -11,4 +11,4 @@ Unit Price: ₹800
 Approved Value (excl. tax): ₹8,00,000
 
 No amendment or change order has been issued against this PO.
-Authorized By: Procurement Dept, XYZ Manufacturing
+Authorized By: Procurement Dept, Chennai Precision Components

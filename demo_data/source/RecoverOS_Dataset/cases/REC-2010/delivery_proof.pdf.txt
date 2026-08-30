@@ -8,5 +8,5 @@ Quantity Delivered: 800
 Quantity Accepted: 800
 Damaged Quantity: 0
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Coimbatore Machine Tools
 Acceptance Status: FULLY ACCEPTED

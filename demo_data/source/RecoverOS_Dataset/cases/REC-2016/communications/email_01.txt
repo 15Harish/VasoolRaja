@@ -1,0 +1,13 @@
+From: receivables@salemfabrication.com
+To: accounts@coimbatoremetal.com
+Date: 05 June 2026
+Subject: Payment reminder -- Invoice INV-201606 (Rs.10,00,000, overdue)
+
+Hello,
+
+INV-201606 for Rs.10,00,000 was due on 31 May 2026 and remains unpaid.
+Please arrange payment or let us know if there is any issue with the
+invoice.
+
+Regards,
+Receivables Team, Salem Fabrication Works

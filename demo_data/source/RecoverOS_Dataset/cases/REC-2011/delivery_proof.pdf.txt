@@ -1,0 +1,14 @@
+DELIVERY NOTE / GOODS RECEIPT
+
+PO Number: PO-201101
+Invoice Reference: INV-201101
+Expected Delivery Date: 10 July 2026
+Actual Delivery Date: 10 July 2026
+
+Quantity Ordered: 400 units
+Quantity Delivered: 400 units
+Quantity Accepted: 400 units
+Damaged Quantity: 0
+
+Acceptance Status: ACCEPTED -- signed by authorized receiver at Skyline Auto
+Distributors' Chennai warehouse.

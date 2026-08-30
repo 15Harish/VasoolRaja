@@ -11,6 +11,6 @@ Quantity Delivered: 1,000
 Quantity Accepted: 1,000
 Damaged Quantity: 0
 
-Receiver: Warehouse Manager, XYZ Manufacturing
+Receiver: Warehouse Manager, Sri Lakshmi Engineering Works
 Acceptance Status: FULLY ACCEPTED
 Remarks: Goods received in good condition, on schedule.

@@ -71,6 +71,12 @@ class PaymentDisposition(BaseModel):
     decision: PaymentDecision
     recorded_amount: Decimal
     applied_amount: Decimal
+    payment_date: date | None = None
+    invoice_reference: str | None = None
+    bank_reference: str | None = None
+    source_document_name: str | None = None
+    source_row: int | None = None
+    source_status: str | None = None
     match_confidence: float = Field(ge=0, le=1)
     reason: str
     evidence_ids: list[str]

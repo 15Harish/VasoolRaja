@@ -5,7 +5,7 @@ Invoice Date: 01 June 2026
 Due Date: 31 July 2026 (Net 60 as stated on invoice)
 
 Seller: ABC Components Pvt Ltd
-Buyer: XYZ Manufacturing Pvt Ltd
+Buyer: Rajkot Engineering Traders Pvt Ltd
 PO Number: PO-20099
 
 Line Items:
