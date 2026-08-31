@@ -9,7 +9,7 @@ import {
   CaseHealth, EvidenceStrength, caseHealthFromStatus, evidenceStrength, translateStatus,
 } from './labels';
 
-const API = 'http://localhost:8000/api/v1';
+const API = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 // ── Domain types ─────────────────────────────────────────────────────────────
 type CaseItem = {case_id: string; customer: string; customer_email?: string | null; customer_phone?: string | null; documents?: unknown[]};

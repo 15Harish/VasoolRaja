@@ -142,6 +142,7 @@ Without Gemini credentials, deterministic local extraction remains available. Sc
 
 ## Tests and evaluations
 
+    .\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
     .\backend\.venv\Scripts\python.exe -m pytest tests -q
 
 Evaluator modules can be run from backend:
@@ -162,3 +163,7 @@ Benchmark outputs are written under artifacts/evaluations/. See docs/architectur
 ## Current limitations
 
 This is a local hackathon implementation. Persistence, authentication, deployment infrastructure, and external recovery execution are outside the current scope. The system prepares evidence-backed recommendations and drafts for human review; it does not send messages or collect payment on a user's behalf.
+
+## Deploy to Vercel
+
+The root `vercel.json` deploys the Vite frontend and FastAPI backend as one Vercel Services project. Use repository root `./` and the `Services` preset. See `docs/vercel.md` for exact environment variables, verification steps, and serverless persistence/OCR limitations.

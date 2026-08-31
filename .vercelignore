@@ -1,0 +1,10 @@
+.git
+.tools
+backend/.venv
+backend/.verify-venv
+backend/backend/var
+frontend/node_modules
+frontend/dist
+artifacts
+tests
+python-3.12.10-amd64.exe
