@@ -78,7 +78,7 @@ export default function LandingPage() {
               <button className="text-button" onClick={scrollToFlow}>See how it works <span>↓</span></button>
             </div>
             <div className="hero-proof">
-              <div><strong>7</strong><span>specialist agents</span></div>
+              <div><strong>6</strong><span>specialist agents</span></div>
               <div><strong>100%</strong><span>human controlled</span></div>
               <div><strong>₹</strong><span>deterministic math</span></div>
             </div>
@@ -89,7 +89,7 @@ export default function LandingPage() {
         <section className="investigation-section" id="investigation">
           <div className="section-heading">
             <span className="section-number">01 / THE INVESTIGATION</span>
-            <div><h2>Seven specialists.<br/><em>One defensible answer.</em></h2><p>A demo case moving through the same evidence-first protocol used in the product. No black box, no blind automation.</p></div>
+            <div><h2>Six specialists.<br/><em>One defensible answer.</em></h2><p>A demo case moving through the same evidence-first protocol used in the product. No black box, no blind automation.</p></div>
           </div>
           <AgentFlowPreview/>
         </section>

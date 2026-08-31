@@ -97,8 +97,9 @@ In a second terminal:
     npm install
     npm run dev -- --host 0.0.0.0
 
-Landing page: http://localhost:5173  
-Dashboard: http://localhost:5173/dashboard
+Product landing page: http://localhost:5173
+Investigation dashboard: http://localhost:5173/dashboard
+Product overview alias: http://localhost:5173/about
 
 ## API surface
 
@@ -133,11 +134,11 @@ Copy .env.example to .env:
 
     GEMINI_API_KEY=        optional Gemini API key
     GEMINI_MODEL=          optional model name
-    TESSERACT_CMD=         optional scanned-document OCR path
+    TESSERACT_CMD=         Tesseract path required for scanned/image-only uploads
     MAX_UPLOAD_BYTES=      upload limit (default: 10000000)
     LOCAL_UPLOAD_ROOT=     local upload directory
 
-Without Gemini credentials, deterministic local extraction remains available. Scanned image-only documents require Tesseract; unavailable OCR is reported rather than replaced with fabricated text.
+Without Gemini credentials, deterministic local extraction remains available. Scanned image-only documents require Tesseract; unavailable OCR is reported rather than replaced with fabricated text. Recreate `.venv` after moving or cloning the repository because virtual environments store machine-specific interpreter paths.
 
 ## Tests and evaluations
 

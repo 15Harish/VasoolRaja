@@ -1,20 +1,20 @@
 # Dataset inventory and evaluation plan
 
-All supplied corpora are preserved under `demo_data/source/` and treated as synthetic engineering data.
+The supplied synthetic corpus lives under `demo_data/source/RecoverOS_Dataset/` and is organized around receivables cases. Production demo loading excludes every `ground_truth.json`; evaluator modules are the only runtime paths permitted to read answer keys.
 
-| Corpus | Cases | Files | CSV | JSON | PDF | TXT |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `data` | 20 (`case_001`–`case_020`) | 128 | 21 | 66 | 40 | 0 |
-| `RecoverOS_Structured_Case_Dataset` | 10 (`REC-1001`–`REC-1010`) | 72 | 11 | 10 | 40 | 10 |
-| `RecoverOS_Dataset` | 10 (`REC-2001`–`REC-2010`) | 84 | 13 | 12 | 0 | 57 |
-| **Total** | **40** | **284 source files** | **45** | **88** | **80** | **67** |
+| Corpus | Case folders | Active cases | Files | CSV | JSON | Binary PDF | Text-backed documents |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `RecoverOS_Dataset` | 17 | 16 | 142 | 20 | 19 | 3 | 97 |
 
-`RecoverOS_Dataset` represents document artifacts as `*.pdf.txt`, not binary PDFs. Dataset validation found all 88 JSON files parseable, all 45 CSV files parseable, all 80 PDFs accepted by `pdfinfo`, and all text-like files decodable as UTF-8. There are no zero-byte files.
+`REC-2001` through `REC-2016` form the active demo corpus. `REC-2020` is an archived OCR stress fixture containing clean, degraded, and rotated image-only PDFs; it is excluded centrally from demo and dynamic evaluation discovery.
 
-Every corpus contains `ground_truth.json` answer keys. Those files are evaluator-only. Production seed code reads no `master_cases.csv` labels and excludes every `ground_truth.json` from case document manifests.
+Most active-case document fixtures use the `*.pdf.txt` suffix. They preserve document roles and page-oriented evidence for deterministic local evaluation, but they are not binary PDFs and do not prove production OCR quality. The three binary PDFs belong to `REC-2020` and require Tesseract for OCR evaluation.
 
-## Project split v1
+The active cases cover payment, invoice/PO, contract, delivery, credit-note, dispute, communication, missing-evidence, and conflicting-evidence scenarios. Difficulty labels and expected outcomes are stored only in evaluator-owned ground truth. Benchmark outputs under `artifacts/evaluations/` are synthetic internal results and must not be presented as production accuracy.
 
-The broader project split is fixed rather than hash-derived: `case_002`, `case_005`, `case_016`, `case_020`, `REC-1005`, `REC-1008`, `REC-2007`, and `REC-2009` are holdout cases. `data/case_015` is quarantined from scalar scoring because its ground-truth narrative double-counts a payment despite the ledger and total-paid fields agreeing on ₹200,000.
+## Isolation rule
 
-For the Document Intelligence benchmark, `REC-2001`–`REC-2006`, `REC-2008`, and `REC-2010` are development cases. `REC-2007` and `REC-2009` are held out until final evaluation.
+- Demo manifests exclude files named `ground_truth.json`.
+- Production agents receive case documents and structured findings only.
+- Evaluation modules may load ground truth after an agent run to score the result.
+- Adding a new loader requires a test proving that answer-key paths cannot enter an agent manifest.

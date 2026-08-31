@@ -1400,6 +1400,7 @@ createRoot(document.getElementById('root')!).render(
     <Routes>
       <Route path="/" element={<LandingPage/>}/>
       <Route path="/dashboard/*" element={<App/>}/>
+      <Route path="/about" element={<LandingPage/>}/>
     </Routes>
   </BrowserRouter>,
 );

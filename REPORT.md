@@ -1,5 +1,23 @@
 # Vasool Raja - Complete Technical & Product Audit
 
+## Core-Idea Alignment Refresh (2026-08-31)
+
+The repository remains aligned with the RecoverOS master idea: it investigates receivables as evidence-connected cases, reconciles amounts deterministically, exposes uncertainty and conflicts, verifies conclusions independently, recommends conservative next actions, and requires human approval. It has not become a generic accounting dashboard, invoice chatbot, or autonomous collection bot.
+
+This refresh found and corrected three concrete presentation/requirements drifts:
+
+1. Routing now follows the intended guided entry: `/` opens the product landing page, `/about` remains an alias, and the live investigation dashboard loads only after the user selects a dashboard button linking to `/dashboard`.
+2. Landing copy claimed seven specialist agents. The runtime has six specialists plus the Supervisor, so the copy now states six specialists and keeps orchestration distinct.
+3. `docs/dataset.md` described obsolete 40-case corpora. It now documents the actual 17 folders, 16 active cases, 142 files, and the evaluator-only ground-truth boundary. Setup documentation now also states that moved virtual environments must be recreated and that scanned production uploads require Tesseract.
+
+Verified after these changes with a clean workspace-local Python environment:
+
+- Backend: **142 passed, 0 failed** (two dependency deprecation warnings).
+- Live API analysis: HTTP 200; **16/16 cases completed**, zero failures, `analysis_complete=true`.
+- Frontend: TypeScript and Vite production build passed.
+
+Remaining deviations are deliberate scope gaps, not hidden implementation claims: no authentication/tenant isolation, no durable database, no separate Delivery or Communication Agent, no highlighted PDF evidence deep links, and no external action execution. The largest master-prompt P0 gap is production proof of OCR reliability: OCR code and fallback states exist, but the active corpus is text-backed and the binary OCR fixture is archived. These constraints must remain explicit in demos and documentation.
+
 Audit date: 2026-08-31. Current validation refresh: 2026-08-31. This report describes the code and runtime behavior that exists in the repository. It does not treat names, README claims, or UI copy as proof of execution.
 
 ## 1. Executive Summary
