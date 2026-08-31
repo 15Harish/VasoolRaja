@@ -43,7 +43,7 @@ class RecoveryAttempt(BaseModel):
 
 
 class RecoveryContextRequest(BaseModel):
-    days_overdue: int = Field(ge=0)
+    days_overdue: int = Field(default=0, ge=0)
     relationship_risk: RiskLevel = RiskLevel.MEDIUM
     dispute_status: DisputeStatus = DisputeStatus.UNKNOWN
     previous_attempts: list[RecoveryAttempt] = Field(default_factory=list)

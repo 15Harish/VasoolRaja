@@ -11,7 +11,7 @@ const PRINCIPLES = [
 
 function ProductPreview() {
   return (
-    <div className="product-window" aria-label="Preview of the VasoolRaja recovery command center">
+    <div className="product-window" aria-label="Preview of the VasoolRaja receivables workspace">
       <div className="window-bar">
         <span className="window-dots"><i/><i/><i/></span>
         <span>vasoolraja / recovery-command-center</span>
@@ -19,12 +19,12 @@ function ProductPreview() {
       </div>
       <div className="preview-shell">
         <aside className="preview-rail">
-          <div className="preview-mark">VR</div>
+          <div className="preview-mark" aria-hidden="true"><i>V</i><i>R</i></div>
           <i className="on"/><i/><i/><i/><i/>
         </aside>
         <div className="preview-content">
           <header>
-            <span>RECOVERY COMMAND CENTER</span>
+            <span>RECEIVABLES WORKSPACE</span>
             <b><i/> SYSTEM OPERATIONAL</b>
           </header>
           <div className="preview-title">
@@ -57,7 +57,7 @@ export default function LandingPage() {
     <div className="landing-page">
       <header className="landing-nav">
         <a className="landing-wordmark" href="#top" aria-label="VasoolRaja home">
-          <span>VR</span><b>VasoolRaja</b>
+          <span className="landing-mark" aria-hidden="true"><i>V</i><i>R</i></span><b>VasoolRaja</b>
         </a>
         <nav aria-label="Landing page navigation">
           <a href="#investigation">How it works</a>
@@ -113,16 +113,15 @@ export default function LandingPage() {
         <section className="closing-section">
           <span>THE NEXT RECEIVABLE DOESN’T HAVE TO STAY A MYSTERY.</span>
           <h2>Know what is owed.<br/>Know why. <em>Then act.</em></h2>
-          <Link className="landing-button inverse" to="/dashboard">Enter the command center <span>→</span></Link>
+          <Link className="landing-button inverse" to="/dashboard">Open the dashboard <span>→</span></Link>
         </section>
       </main>
 
       <footer className="landing-footer">
-        <a className="landing-wordmark" href="#top"><span>VR</span><b>VasoolRaja</b></a>
+        <a className="landing-wordmark" href="#top"><span className="landing-mark" aria-hidden="true"><i>V</i><i>R</i></span><b>VasoolRaja</b></a>
         <p>Evidence-first AI recovery for Indian MSMEs.</p>
         <span>Human approval, always.</span>
       </footer>
     </div>
   );
 }
-

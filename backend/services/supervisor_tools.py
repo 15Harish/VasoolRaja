@@ -54,29 +54,45 @@ class SupervisorTools:
         documents: dict[str, Path] = {}
         for metadata in state.documents:
             name = str(metadata.get("name") or "")
-            details = metadata.get("metadata", {})
-            storage_key = details.get("storage_key")
-            if storage_key:
-                documents[name] = resolve_storage_key(storage_key)
-                continue
-            if details.get("source") == "supplied_dataset":
-                corpus_roots = {
-                    "data": DATASET_ROOT,
-                    "recoveros": PROJECT_ROOT / "demo_data" / "source" / "RecoverOS_Dataset" / "cases",
-                    "recoveros_structured": PROJECT_ROOT / "demo_data" / "source" / "RecoverOS_Structured_Case_Dataset" / "cases",
-                }
-                corpus = str(details.get("corpus") or "data")
-                if corpus not in corpus_roots:
-                    raise SupervisorToolError("Dataset corpus is not allowlisted")
-                case_root = (corpus_roots[corpus] / case_id).resolve()
-                candidate = (case_root / str(details.get("relative_path", ""))).resolve()
-                if case_root not in candidate.parents or candidate.name.casefold() == "ground_truth.json":
-                    raise SupervisorToolError("Dataset document path is outside the safe case boundary")
-                if candidate.is_file():
-                    documents[name] = candidate
+            path = self._resolve_document_path(case_id, metadata)
+            if path:
+                documents[name] = path
         if not documents:
             raise SupervisorToolError("No case-owned raw documents are available")
         return documents
+
+    def resolve_case_document(self, case_id: str, document_id: str) -> Path:
+        """Resolve one manifest-owned document without accepting a client path."""
+        state = self._case(case_id)
+        metadata = next((item for item in state.documents if item.get("id") == document_id), None)
+        if metadata is None:
+            raise SupervisorToolError("Document does not belong to this case")
+        path = self._resolve_document_path(case_id, metadata)
+        if path is None:
+            raise SupervisorToolError("Case document is unavailable")
+        return path
+
+    @staticmethod
+    def _resolve_document_path(case_id: str, metadata: dict) -> Path | None:
+        details = metadata.get("metadata", {})
+        storage_key = details.get("storage_key")
+        if storage_key:
+            return resolve_storage_key(storage_key)
+        if details.get("source") != "supplied_dataset":
+            return None
+        corpus_roots = {
+            "data": DATASET_ROOT,
+            "recoveros": PROJECT_ROOT / "demo_data" / "source" / "RecoverOS_Dataset" / "cases",
+            "recoveros_structured": PROJECT_ROOT / "demo_data" / "source" / "RecoverOS_Structured_Case_Dataset" / "cases",
+        }
+        corpus = str(details.get("corpus") or "data")
+        if corpus not in corpus_roots:
+            raise SupervisorToolError("Dataset corpus is not allowlisted")
+        case_root = (corpus_roots[corpus] / case_id).resolve()
+        candidate = (case_root / str(details.get("relative_path", ""))).resolve()
+        if case_root not in candidate.parents or candidate.name.casefold() == "ground_truth.json":
+            raise SupervisorToolError("Dataset document path is outside the safe case boundary")
+        return candidate if candidate.is_file() else None
 
     def get_case_state(self, case_id: str):
         return self._case(case_id)
@@ -225,7 +241,8 @@ class SupervisorTools:
             findings.append(finding)
         state.agent_findings["document_intelligence"] = {
             "documents": len(findings),
-            "failed": sum(item.extraction_status != "completed" for item in findings),
+            "failed": sum(item.extraction_status not in {"completed", "partial"} for item in findings),
+            "partial": sum(item.extraction_status == "partial" for item in findings),
         }
         return findings
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import uuid
 from pathlib import Path
+from statistics import fmean
 
 from core.gemini_client import GeminiDocumentExtraction, GeminiDocumentExtractor
 from document_processing.parser import ParsedDocument, ParsedPage, parse_document
@@ -69,6 +70,8 @@ class DocumentIntelligenceAgent:
                 # can distinguish absent OCR tooling from a malformed document.
                 extraction_status="ocr_unavailable" if parsed.ocr_attempted and not parsed.ocr_available else "failed",
                 extraction_method=method,
+                ocr_attempted=parsed.ocr_attempted,
+                unreadable_pages=list(parsed.unreadable_pages),
                 missing_fields=self._required_fields(kind),
                 errors=[parsed.error],
                 prompt_injection_detected=self._contains_injection(full_text),
@@ -101,6 +104,8 @@ class DocumentIntelligenceAgent:
 
         seen = {(field.name, field.value, citation.page) for field, citation in zip(fields, evidence)}
         for page in parsed.pages:
+            page_method = self._to_extraction_method(page.method or parsed.method)
+            page_confidence = page.confidence if page_method == ExtractionMethod.OCR and page.confidence is not None else 0.99
             for name, value, matched in self._extract_page(page.text):
                 self._append_evidence(
                     evidence,
@@ -114,22 +119,40 @@ class DocumentIntelligenceAgent:
                     name=name,
                     value=value,
                     matched=matched,
-                    confidence=0.99,
-                    method=method,
+                    confidence=page_confidence,
+                    method=page_method,
                 )
 
         found_names = {field.name for field in fields}
+        missing_fields = [name for name in self._required_fields(kind) if name not in found_names]
+        ocr_confidences = [
+            page.confidence for page in parsed.pages
+            if page.method == "ocr" and page.confidence is not None
+        ]
+        extraction_status = (
+            "partial"
+            if parsed.ocr_attempted and (parsed.unreadable_pages or missing_fields)
+            else "completed"
+        )
+        if parsed.unreadable_pages:
+            warnings.append(
+                "OCR could not produce usable text for page(s): "
+                + ", ".join(str(value) for value in parsed.unreadable_pages)
+            )
         return DocumentFinding(
             case_id=case_id,
             document_id=document_id,
             document_name=path.name,
             document_type=kind,
             classification_confidence=classification_confidence,
-            extraction_status="completed",
+            extraction_status=extraction_status,
             extraction_method=method,
+            ocr_attempted=parsed.ocr_attempted,
+            ocr_confidence=round(fmean(ocr_confidences), 4) if ocr_confidences else None,
+            unreadable_pages=list(parsed.unreadable_pages),
             fields=fields,
             evidence=evidence,
-            missing_fields=[name for name in self._required_fields(kind) if name not in found_names],
+            missing_fields=missing_fields,
             prompt_injection_detected=self._contains_injection(full_text),
             security_notes=security_notes,
             extraction_provider=provider,
@@ -323,8 +346,12 @@ class DocumentIntelligenceAgent:
                 name=item.name,
                 value=item.value,
                 matched=item.quote,
-                confidence=item.confidence,
-                method=ExtractionMethod.GEMINI,
+                confidence=(
+                    min(item.confidence, page.confidence)
+                    if page.method == "ocr" and page.confidence is not None
+                    else item.confidence
+                ),
+                method=ExtractionMethod.OCR if page.method == "ocr" else ExtractionMethod.GEMINI,
             )
         return classified_kind, classified_confidence, evidence, fields, warnings
 

@@ -4,7 +4,7 @@ Date: 28 August 2026
 
 ## Project status
 
-**Local product and demonstration: PASS. Production deployment readiness: PARTIAL.** All six approved agents, the real FastAPI workflow, evidence-grounded Supervisor chat, human decision boundary, responsive frontend, fixed dataset benchmarks, and final protocol are implemented. Persistence and identity remain local/in-memory until Supabase and authentication are completed.
+**Local product and demonstration: PASS. Production deployment readiness: PARTIAL.** All six approved agents, the real FastAPI workflow, evidence-grounded Supervisor chat, human decision boundary, responsive frontend, fixed dataset benchmarks, and final protocol are implemented. Persistence and identity remain local/in-memory in this version.
 
 ## Dataset inventory
 
@@ -39,17 +39,9 @@ The React/Vite production build passes. The frontend uses actual investigation, 
 
 Supervisor chat persists history by case and selects only controlled tools for status, outstanding, evidence, missing information, conflicts, clauses, recommendations, verification reruns, safe drafts, and portfolio questions. Autonomous messages are derived from persisted workflow events, not timers or fabricated progress.
 
-## Supabase status
-
-**PARTIAL / not integrated into runtime.** Supabase CLI 2.116.0 is callable through `npx`, and an initial SQL migration exists. The CLI is not authenticated in the current terminal, the FastAPI stores are still in memory/local upload storage, and the migration lacks complete owner-bound RLS policies. No claim of live Supabase persistence is made.
-
 ## Security status
 
 Implemented controls include upload validation, generated storage keys, case isolation, answer-key quarantine, citation validation, deterministic Decimal arithmetic, prompt-injection treatment as untrusted data, controlled Supervisor tools, explicit uncertainty, mandatory approval, and zero consequential-action capabilities. Remaining production controls include authenticated identity, complete RLS, malware scanning, managed encryption/storage policy, rate limiting, audit retention, and secret rotation. Any credential pasted into a conversation should be rotated and stored only in a secret manager or local untracked environment file.
-
-## Docker status
-
-**Configuration present; runtime unverified.** `backend/Dockerfile` and `docker-compose.yml` exist, but Docker is not installed on this Windows host, so images were not built or started.
 
 ## Test status
 
@@ -58,9 +50,8 @@ The complete backend suite passes: **123 tests**. All seven evaluation runners p
 ## Known limitations
 
 - Cases, findings, events, conversations, recommendations, and approvals are in-memory and reset with the backend process.
-- Original uploads use local ignored storage rather than Supabase Storage.
-- Authentication and complete tenant RLS are not implemented.
-- Docker cannot be validated until Docker Desktop/Engine is installed.
+- Original uploads use local ignored storage.
+- Authentication and tenant isolation are not implemented.
 - PyMuPDF cannot load its native DLL on this host; tested `pypdf` and `pypdfium2`/Tesseract fallbacks are used.
 - Recovery execution is intentionally outside scope; the product prepares and records decisions but never sends or enforces them.
 

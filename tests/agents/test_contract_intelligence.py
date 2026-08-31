@@ -78,9 +78,17 @@ def test_missing_contract_keeps_every_rule_not_found():
     assert result.evidence == []
 
 
-def test_structured_json_contract_extracts_interest_sla_and_arbitration():
+def test_structured_json_contract_extracts_interest_sla_and_arbitration(tmp_path):
+    contract = tmp_path / "contract.json"
+    contract.write_text(
+        '{"contract_id":"CON-JSON-1","payment_terms":"Net 30",'
+        '"late_payment_interest_percent_annual":18.0,'
+        '"credit_clause":"Commercial credit applies when the SLA is missed",'
+        '"escalation_clause":"Escalation proceeds to arbitration"}',
+        encoding="utf-8",
+    )
     result = ContractIntelligenceAgent().analyze_paths(
-        "case_001", [DATA / "case_001" / "contract.json"]
+        "case_001", [contract]
     )
 
     assert rule(result, ContractRuleCategory.PAYMENT_TERMS).status == ContractRuleStatus.SUPPORTED

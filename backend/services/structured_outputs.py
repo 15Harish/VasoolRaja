@@ -21,13 +21,14 @@ def document_result(case_id: str, findings: list[DocumentFinding]) -> Structured
     evidence_ids = [item.evidence_id for finding in findings for item in finding.evidence]
     errors = [error for finding in findings for error in finding.errors]
     warnings = [warning for finding in findings for warning in finding.warnings]
-    failed = sum(finding.extraction_status != "completed" for finding in findings)
+    failed = sum(finding.extraction_status not in {"completed", "partial"} for finding in findings)
+    partial = sum(finding.extraction_status == "partial" for finding in findings)
     missing = sum(len(finding.missing_fields) for finding in findings)
     return StructuredAgentResult(
         agent_name=AgentName.DOCUMENT,
         case_id=case_id,
         status=AgentResultStatus.FAILED if findings and failed == len(findings) else (
-            AgentResultStatus.NEEDS_REVIEW if failed or missing else AgentResultStatus.COMPLETED
+            AgentResultStatus.NEEDS_REVIEW if failed or partial or missing else AgentResultStatus.COMPLETED
         ),
         summary=f"Processed {len(findings)} documents and extracted {sum(len(item.fields) for item in findings)} cited fields.",
         findings=[
@@ -44,13 +45,14 @@ def document_result(case_id: str, findings: list[DocumentFinding]) -> Structured
             "fields_extracted": sum(len(item.fields) for item in findings),
             "missing_fields": missing,
             "failed_documents": failed,
+            "partial_documents": partial,
             "prompt_injection_flags": sum(item.prompt_injection_detected for item in findings),
         },
         evidence_ids=evidence_ids,
         warnings=warnings,
         errors=errors,
         confidence=_mean([item.classification_confidence for item in findings]),
-        requires_review=bool(failed or missing),
+        requires_review=bool(failed or partial or missing),
         provider=("gemini+validated_rules" if any("gemini" in item.extraction_provider for item in findings) else "deterministic_rules"),
     )
 

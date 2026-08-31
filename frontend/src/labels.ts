@@ -56,6 +56,7 @@ export const LIFECYCLE_LABEL: Record<string, string> = {
   conflict_detected: 'Conflict detected',
   insufficient_evidence: 'Needs more information',
   verification_unresolved: 'Could not verify',
+  waiting_for_information: 'Waiting for information',
   analysis_failed: 'Analysis failed',
 };
 
@@ -95,12 +96,15 @@ export const RISK_LABEL: Record<string, string> = {
 };
 
 // ── Case health (derived) ─────────────────────────────────────────────────────
-export type CaseHealth = 'Healthy' | 'Needs Attention' | 'Under Review' | 'Resolved';
+export type CaseHealth = 'Healthy' | 'Needs Attention' | 'Under Review' | 'Resolved' | 'Extraction Failed' | 'OCR Required';
 export function caseHealthFromStatus(
   verificationStatus: string,
   inAttentionQueue: boolean,
   lifecycle: string,
+  extractionStatus = 'completed',
 ): CaseHealth {
+  if (extractionStatus === 'ocr_unavailable' || lifecycle === 'extraction_failed' || lifecycle === 'analysis_failed') return 'Extraction Failed';
+  if (extractionStatus === 'ocr_required') return 'OCR Required';
   if (lifecycle === 'approved' || lifecycle === 'resolved') return 'Resolved';
   if (verificationStatus === 'human_review_required' || lifecycle === 'human_review') return 'Under Review';
   if (inAttentionQueue) return 'Needs Attention';
@@ -113,6 +117,8 @@ export const HEALTH_COLOR: Record<CaseHealth, string> = {
   'Needs Attention': '#f59e0b',
   'Under Review': '#7c3aed',
   Resolved: '#0ea5e9',
+  'Extraction Failed': '#dc2626',
+  'OCR Required': '#c2410c',
 };
 
 // ── Convenience: translate any label string ───────────────────────────────────

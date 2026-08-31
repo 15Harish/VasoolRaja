@@ -29,7 +29,9 @@ def test_rejected_recommendation_remains_unexecuted():
 
     rejected = supervisor.apply_approval("REC-2001", SupervisorApprovalRequest(decision="rejected"))
 
-    assert rejected.lifecycle.value == "human_review"
+    assert rejected.lifecycle.value == "investigating"
+    assert rejected.recommendation is None
+    assert rejected.decision.next_action.value == "PROCEED_TO_STRATEGY"
     assert result.recommendation.consequential_action_executed is False
 
 

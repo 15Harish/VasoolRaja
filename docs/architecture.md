@@ -52,7 +52,7 @@ CaseState + objective
   -> human approval, rejection, or revision record only
 ```
 
-The FastAPI API retains cases in memory during this phase. `backend/services/document_store.py` is the storage boundary; it stores originals behind generated keys and never returns local filesystem paths. Supabase integration is intentionally not represented as complete until its repository and Storage implementation are added and tested.
+The FastAPI API retains cases in memory during this phase. `backend/services/document_store.py` is the storage boundary; it stores originals behind generated keys and never returns local filesystem paths.
 
 ## Extraction providers
 

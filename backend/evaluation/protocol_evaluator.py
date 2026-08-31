@@ -12,11 +12,14 @@ from PIL import Image, ImageDraw, ImageFont
 from agents.contract_intelligence import ContractIntelligenceAgent
 from agents.document_intelligence import DocumentIntelligenceAgent
 from agents.supervisor import SupervisorAgent
-from evaluation.supervisor_evaluator import EXPECTED_ROUTE, _clear_stores, _register_case
+from evaluation.supervisor_evaluator import _clear_stores, _register_case
 from financial_engine.calculations import calculate_verified_recovery_balance
 from schemas.contract_intelligence import ContractRuleCategory, ContractRuleStatus
 from schemas.payment_reconciliation import PaymentDecision
-from schemas.supervisor import CaseLifecycle, SupervisorApprovalRequest, SupervisorEventType, SupervisorRunRequest
+from schemas.supervisor import (
+    CaseLifecycle, SupervisorApprovalRequest, SupervisorDecisionAction,
+    SupervisorEventType, SupervisorRunRequest,
+)
 from schemas.verification import VerificationStatus
 from services.store import (
     CONTRACT_FINDINGS, DOCUMENT_FINDINGS, EVIDENCE_FINDINGS, PAYMENT_FINDINGS, RECOVERY_RECOMMENDATIONS,
@@ -114,7 +117,9 @@ def _normal_handoffs() -> tuple[tuple[ProtocolCheck, ...], int, float]:
         ),
         ProtocolCheck(
             "ALL SPECIALISTS -> SUPERVISOR",
-            tuple(result.route) == EXPECTED_ROUTE and len(result.tools_used) == 9,
+            result.decision.next_action == SupervisorDecisionAction.REQUEST_APPROVAL
+            and {"document", "payment", "contract", "evidence", "verification", "strategy"}.issubset(result.route)
+            and result.route[0] == "plan" and result.route[-1] == "request_approval",
             f"LangGraph completed route: {' -> '.join(result.route)}.",
         ),
         ProtocolCheck(
@@ -152,8 +157,9 @@ def _workflow_scenarios() -> list[ProtocolScenario]:
         "missing evidence case", "REC-2009",
         missing.verification.status == VerificationStatus.INSUFFICIENT_EVIDENCE
         and SupervisorEventType.MISSING_EVIDENCE in missing_events
-        and missing.lifecycle == CaseLifecycle.HUMAN_REVIEW,
-        "Missing contract evidence remained explicit and routed to human review.",
+        and missing.lifecycle == CaseLifecycle.WAITING_FOR_INFORMATION
+        and missing.decision.next_action == SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT,
+        "Missing contract evidence remained explicit and produced a document request.",
     ))
 
     _, conflict = _run_case("REC-2010")
@@ -170,16 +176,19 @@ def _workflow_scenarios() -> list[ProtocolScenario]:
     scenarios.append(ProtocolScenario(
         "payment ambiguity case", "REC-2008",
         any(item.decision == PaymentDecision.AMBIGUOUS for item in payment.payments)
-        and payment_case.lifecycle == CaseLifecycle.HUMAN_REVIEW,
-        "A duplicate-looking unmatched payment was not applied and the case remained in human review.",
+        and payment_case.lifecycle == CaseLifecycle.WAITING_FOR_INFORMATION
+        and payment_case.decision.next_action == SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION,
+        "A duplicate-looking unmatched payment was not applied and produced a payment-confirmation request.",
     ))
 
     _, unresolved = _run_case("REC-2007")
     scenarios.append(ProtocolScenario(
         "unresolved verification case", "REC-2007 holdout",
         unresolved.verification.human_review_required
-        and unresolved.recommendation.primary_action.value == "human_review",
-        "Unresolved holdout evidence forced a human-review strategy.",
+        and unresolved.recommendation is None
+        and unresolved.decision.next_action == SupervisorDecisionAction.HUMAN_REVIEW
+        and unresolved.lifecycle == CaseLifecycle.HUMAN_REVIEW,
+        "Unresolved holdout evidence stopped before Strategy and forced human review.",
     ))
     return scenarios
 

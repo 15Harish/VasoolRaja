@@ -24,9 +24,19 @@ def _days_overdue(case_id: str) -> int:
 
 def _issues(case_id: str) -> list[str]:
     values: list[str] = []
+    documents = [item for item in DOCUMENT_FINDINGS.values() if item.case_id == case_id]
     payment = PAYMENT_FINDINGS.get(case_id)
     evidence = EVIDENCE_FINDINGS.get(case_id)
     verification = VERIFICATION_FINDINGS.get(case_id)
+    for document in documents:
+        if document.extraction_status == "ocr_unavailable":
+            values.append("Document could not be read because OCR is unavailable.")
+        elif document.extraction_status == "ocr_required":
+            values.append("OCR is required before this document can be investigated.")
+        elif document.extraction_status == "partial":
+            values.append("Document extraction is partial and needs review.")
+        elif document.extraction_status == "failed":
+            values.append("Document extraction failed and needs review.")
     if payment:
         values.extend(payment.unresolved_issues)
         if payment.financial_summary.unapplied_payments:
@@ -47,10 +57,10 @@ def _issues(case_id: str) -> list[str]:
     return list(dict.fromkeys(values))
 
 
-def _human_attention_reason(issues: list[str], outstanding: float, days_overdue: int) -> str:
+def _human_attention_reason(issues: list[str], outstanding: float | None, days_overdue: int) -> str:
     """Convert internal issue strings to plain business English."""
     if not issues:
-        if outstanding > 0:
+        if outstanding is not None and outstanding > 0:
             return f"Payment of {_format_inr(outstanding)} is overdue and needs a follow-up"
         return "Investigation required before next action"
     raw = issues[0]
@@ -67,6 +77,14 @@ def _human_attention_reason(issues: list[str], outstanding: float, days_overdue:
         return "A failed payment needs review"
     if "duplicate payment" in lowered:
         return "A possible duplicate payment was detected"
+    if "ocr is unavailable" in lowered:
+        return "Document could not be read because OCR is unavailable."
+    if "ocr is required" in lowered:
+        return "OCR is required before this document can be investigated."
+    if "extraction is partial" in lowered:
+        return "Document extraction is partial and needs review."
+    if "extraction failed" in lowered:
+        return "Document extraction failed and needs review."
     if "deduction" in lowered and ("unsupported" in lowered or "missing" in lowered):
         return "Buyer deduction is not supported by the available evidence"
     if "contract" in lowered and "missing" in lowered:
@@ -106,10 +124,11 @@ def attention_cases() -> list[dict]:
         issues = _issues(case_id)
         outstanding = (
             _number(verification.financial_state.verified_outstanding)
-            if verification and verification.financial_state else 0
+            if verification and verification.financial_state else None
         )
+        outstanding_value = outstanding or 0
         needs_attention = bool(
-            verification is None or issues or outstanding > 0 or (
+            verification is None or issues or outstanding_value > 0 or (
                 verification and verification.status.value not in {"verified", "conflict_resolved"}
             ) or (recommendation and recommendation.primary_action.value == "human_review")
         )
@@ -122,7 +141,7 @@ def attention_cases() -> list[dict]:
         days_overdue = _days_overdue(case_id)
         issue_count = len(issues)
         risk = (
-            "critical" if outstanding > 10_00_000 and issue_count >= 3 else
+            "critical" if outstanding_value > 10_00_000 and issue_count >= 3 else
             "high" if issue_count >= 3 or (verification and verification.human_review_required) else
             "medium"
         )
@@ -142,12 +161,24 @@ def attention_cases() -> list[dict]:
             "human_review": "Review recommendation",
         }
         rec_action = recommendation.primary_action.value if recommendation else None
+        lifecycle = CASE_LIFECYCLES.get(case_id).value if case_id in CASE_LIFECYCLES else "new"
+        document_statuses = {item.extraction_status for item in DOCUMENT_FINDINGS.values() if item.case_id == case_id}
+        analysis_status = (
+            "ocr_unavailable" if "ocr_unavailable" in document_statuses else
+            "ocr_required" if "ocr_required" in document_statuses else
+            "partial" if "partial" in document_statuses else
+            "failed" if "failed" in document_statuses else
+            "completed" if document_statuses else "not_run"
+        )
         what_to_do = action_map.get(rec_action, "Review case") if rec_action else "Investigate case"
+        if analysis_status == "ocr_unavailable":
+            what_to_do = "Install OCR or provide a readable invoice"
 
         results.append({
             "case_id": case_id,
             "customer": case.customer,
-            "lifecycle": CASE_LIFECYCLES.get(case_id).value if case_id in CASE_LIFECYCLES else "new",
+            "lifecycle": lifecycle,
+            "analysis_status": analysis_status,
             "outstanding": outstanding,
             "days_overdue": days_overdue,
             "risk": risk,
@@ -161,7 +192,7 @@ def attention_cases() -> list[dict]:
     return sorted(results, key=lambda item: (
         item["risk"] not in {"critical", "high"},
         item["risk"] != "critical",
-        -item["outstanding"],
+        -(item["outstanding"] or 0),
     ))
 
 
@@ -243,7 +274,7 @@ def payment_health() -> dict:
 def agent_stats(agent: str) -> dict:
     if agent == "document":
         types = Counter(item.document_type.value for item in DOCUMENT_FINDINGS.values())
-        return {"processed": len(DOCUMENT_FINDINGS), "distribution": dict(types), "low_confidence": sum(item.classification_confidence < .7 for item in DOCUMENT_FINDINGS.values()), "failures": sum(item.extraction_status != "completed" for item in DOCUMENT_FINDINGS.values())}
+        return {"processed": len(DOCUMENT_FINDINGS), "distribution": dict(types), "low_confidence": sum(item.classification_confidence < .7 for item in DOCUMENT_FINDINGS.values()), "failures": sum(item.extraction_status not in {"completed", "partial"} for item in DOCUMENT_FINDINGS.values()), "partial": sum(item.extraction_status == "partial" for item in DOCUMENT_FINDINGS.values())}
     if agent == "payment":
         return payment_health()
     if agent == "contract":

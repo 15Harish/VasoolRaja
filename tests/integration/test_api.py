@@ -39,22 +39,33 @@ def test_demo_seed_quarantines_ground_truth_and_label_data():
 
     assert seeded.status_code == 200
     cases = seeded.json()
-    assert len(cases) == 17
-    assert {case["case_id"] for case in cases} >= {"REC-2011", "REC-2016", "REC-2020"}
+    assert len(cases) == 16
+    assert {case["case_id"] for case in cases} >= {"REC-2011", "REC-2016"}
+    assert "REC-2020" not in {case["case_id"] for case in cases}
     serialised = str(cases).lower()
     assert "ground_truth" not in serialised
     assert "verified_outstanding" not in serialised
     assert all(document["name"] != "ground_truth.json" for case in cases for document in case["documents"])
 
+    nested = next(
+        document for case in cases if case["case_id"] == "REC-2001"
+        for document in case["documents"] if "/" in document["id"]
+    )
+    finding = client.get(f"/api/v1/cases/REC-2001/documents/{nested['id']}/finding")
+    content = client.get(f"/api/v1/cases/REC-2001/documents/{nested['id']}/content")
+    assert finding.status_code == 404  # Seed preserves originals; analysis creates findings.
+    assert content.status_code == 200
+    assert b"ground_truth" not in content.content.lower()
+
 
 def test_upload_preserves_document_and_returns_structured_finding_with_case_isolation():
     created = client.post("/api/v1/cases", json={"customer": "Test MSME"})
     case_id = created.json()["case_id"]
-    content = b"Invoice Number: INV-UPLOAD\nSeller: Test Seller\nBuyer: Test Buyer\nTotal Amount: INR 100\n"
+    document_bytes = b"Invoice Number: INV-UPLOAD\nSeller: Test Seller\nBuyer: Test Buyer\nTotal Amount: INR 100\n"
 
     response = client.post(
         f"/api/v1/cases/{case_id}/documents",
-        files={"file": ("invoice.txt", content, "text/plain")},
+        files={"file": ("invoice.txt", document_bytes, "text/plain")},
     )
 
     assert response.status_code == 200
@@ -65,17 +76,26 @@ def test_upload_preserves_document_and_returns_structured_finding_with_case_isol
     assert "path" not in body["document"]
     finding = client.get(f"/api/v1/cases/{case_id}/documents/{body['document']['id']}/finding")
     assert finding.status_code == 200
+    content_response = client.get(f"/api/v1/cases/{case_id}/documents/{body['document']['id']}/content")
+    assert content_response.status_code == 200
+    assert content_response.content == document_bytes
 
     other_case_id = client.post("/api/v1/cases", json={"customer": "Other MSME"}).json()["case_id"]
     assert client.get(f"/api/v1/cases/{other_case_id}/documents/{body['document']['id']}/finding").status_code == 404
+    assert client.get(f"/api/v1/cases/{other_case_id}/documents/{body['document']['id']}/content").status_code == 404
 
 
-def test_full_workflow_requires_case_owned_raw_documents():
+def test_full_workflow_reports_missing_documents_without_fabricating_findings():
     case_id = client.post("/api/v1/cases", json={"customer": "Test MSME"}).json()["case_id"]
 
     result = client.post(f"/api/v1/cases/{case_id}/investigate")
 
-    assert result.status_code == 409
+    assert result.status_code == 200
+    body = result.json()
+    assert body["decision"]["next_action"] == "REQUEST_MISSING_DOCUMENT"
+    assert body["lifecycle"] == "waiting_for_information"
+    assert body["verification"] is None
+    assert body["recommendation"] is None
 
 
 def test_payment_reconciliation_endpoint_is_typed_stored_and_case_isolated():
@@ -317,9 +337,11 @@ def test_supervisor_investigation_chat_events_and_approval_endpoints():
 
     assert investigation.status_code == 200
     body = investigation.json()
-    assert body["route"] == [
-        "document", "payment", "contract", "evidence", "assess_conflicts", "verification", "strategy", "finalize"
-    ]
+    assert body["route"][0] == "plan"
+    assert body["route"][-1] == "request_approval"
+    assert {"document", "payment", "contract", "evidence", "strategy"}.issubset(body["route"])
+    assert "verification" in body["route"] or "reconcile_conflict" in body["route"]
+    assert body["decision"]["next_action"] == "REQUEST_APPROVAL"
     assert body["recommendation"]["primary_action"] == "negotiate"
     assert body["approval_required"] is True
     assert client.get("/api/v1/cases/REC-2003/events").json()

@@ -100,10 +100,6 @@ In a second terminal:
 Landing page: http://localhost:5173  
 Dashboard: http://localhost:5173/dashboard
 
-### Docker Compose
-
-    docker compose up --build
-
 ## API surface
 
 Routes are grouped under /api/v1:
@@ -129,7 +125,7 @@ Routes are grouped under /api/v1:
 - Approval records a human decision; no email, WhatsApp, SMS, payment, or recovery API is called automatically.
 - Uploads are stored locally under backend/var/uploads/.
 - Findings, events, conversations, recommendations, and decisions currently use in-memory storage.
-- Supabase persistence, authentication, and row-level security are not implemented.
+- Authentication and managed persistence are not implemented; cases and findings remain local/in-memory.
 
 ## Configuration
 
@@ -165,4 +161,3 @@ Benchmark outputs are written under artifacts/evaluations/. See docs/architectur
 ## Current limitations
 
 This is a local hackathon implementation. Persistence, authentication, deployment infrastructure, and external recovery execution are outside the current scope. The system prepares evidence-backed recommendations and drafts for human review; it does not send messages or collect payment on a user's behalf.
-

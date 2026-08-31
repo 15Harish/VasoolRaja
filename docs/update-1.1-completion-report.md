@@ -32,7 +32,7 @@ Document extraction, payment semantics, contract interpretation, Evidence reason
 
 ## Remaining production infrastructure
 
-- Supabase persistence, Storage, authentication, and row-level security are not yet replacing local/in-memory storage.
+- Managed persistence, authentication, and deployment storage are not yet replacing local/in-memory storage.
 - Deployment, worker scaling, monitoring, backups, and production Gemini quota are not configured.
 - Dataset benchmark performance does not guarantee accuracy on unseen production documents; human review remains mandatory for uncertainty and consequential actions.
 - No GitHub push was performed.

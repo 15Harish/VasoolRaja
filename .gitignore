@@ -4,8 +4,8 @@ __pycache__/
 node_modules/
 .venv/
 .verify-venv/
+.tools/
 backend/var/
 dist/
 *.tsbuildinfo
-supabase/.temp/
 *.pyc

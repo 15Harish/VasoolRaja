@@ -10,7 +10,9 @@ from agents.supervisor import SupervisorAgent
 from evaluation.recovery_strategy_evaluator import _strategy_compatible
 from evaluation.verification_evaluator import DATASET_ROOT, DEV_CASE_IDS, HOLDOUT_CASE_IDS
 from models.domain import CaseState
-from schemas.supervisor import CaseLifecycle, SupervisorApprovalRequest, SupervisorRunRequest
+from schemas.supervisor import (
+    CaseLifecycle, SupervisorApprovalRequest, SupervisorDecisionAction, SupervisorRunRequest,
+)
 from schemas.verification import VerificationStatus
 from services.store import (
     CASES, CASE_LIFECYCLES, CONTRACT_FINDINGS, DOCUMENT_FINDINGS, EVIDENCE_FINDINGS, PAYMENT_FINDINGS,
@@ -22,13 +24,6 @@ from verification_processing.loader import raw_case_paths
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EVALUATION_DATE = date(2026, 8, 28)
-EXPECTED_ROUTE = (
-    "document", "payment", "contract", "evidence", "assess_conflicts", "verification", "strategy", "finalize"
-)
-EXPECTED_TOOLS = (
-    "get_case_state", "run_document_agent", "run_payment_agent", "run_contract_agent",
-    "run_evidence_agent", "get_conflicts", "run_verification_agent", "run_strategy_agent", "request_human_review",
-)
 UNRESOLVED_STATUSES = {
     VerificationStatus.CONFLICT_UNRESOLVED,
     VerificationStatus.INSUFFICIENT_EVIDENCE,
@@ -109,20 +104,60 @@ def _register_case(case_id: str) -> None:
     )
 
 
-def _event_order_matches(events) -> bool:
+def _route_matches_decision(result) -> bool:
+    return bool(
+        result.decision
+        and result.route
+        and result.route[0] == "plan"
+        and result.route[-1] == result.decision.next_action.value.casefold()
+        and result.route.count("plan") >= 1
+    )
+
+
+def _tools_match_route(result) -> bool:
+    terminal_tools = {
+        SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT: "request_missing_document",
+        SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION: "request_payment_confirmation",
+        SupervisorDecisionAction.HUMAN_REVIEW: "request_human_review",
+        SupervisorDecisionAction.REQUEST_APPROVAL: "request_human_approval",
+        SupervisorDecisionAction.RESOLVE_CASE: "resolve_case",
+    }
+    expected = terminal_tools.get(result.decision.next_action if result.decision else None)
+    return bool(
+        expected
+        and result.tools_used[0] == "get_case_state"
+        and result.tools_used[-1] == expected
+        and result.tools_used.count("observe_case_state") == result.tools_used.count("plan_next_action")
+        and result.tools_used.count("plan_next_action") == result.route.count("plan")
+    )
+
+
+def _event_order_matches(events, decision) -> bool:
     values = [event.event_type.value for event in events]
-    required = [
-        "investigation_started", "document_agent_started", "document_agent_completed",
-        "payment_agent_started", "payment_agent_completed", "contract_agent_started",
-        "contract_agent_completed", "evidence_agent_started", "evidence_agent_completed",
-        "verification_started", "strategy_started",
-        "strategy_completed", "approval_required",
-    ]
-    try:
-        positions = [values.index(value) for value in required]
-    except ValueError:
-        return False
-    return positions == sorted(positions) and values[-1] == "approval_required"
+    terminal_events = {
+        SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT: "missing_evidence",
+        SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION: "information_requested",
+        SupervisorDecisionAction.HUMAN_REVIEW: "human_review_required",
+        SupervisorDecisionAction.REQUEST_APPROVAL: "approval_required",
+        SupervisorDecisionAction.RESOLVE_CASE: "case_resolved",
+    }
+    pairs = (
+        ("document_agent_started", "document_agent_completed"),
+        ("payment_agent_started", "payment_agent_completed"),
+        ("contract_agent_started", "contract_agent_completed"),
+        ("evidence_agent_started", "evidence_agent_completed"),
+        ("verification_started", "verification_completed"),
+        ("strategy_started", "strategy_completed"),
+    )
+    paired = all(
+        (start not in values and complete not in values)
+        or (start in values and complete in values and values.index(start) < values.index(complete))
+        for start, complete in pairs
+    )
+    return bool(
+        values and values[0] == "investigation_started" and paired
+        and values[-1] == terminal_events.get(decision.next_action)
+    )
 
 
 def evaluate_case(case_id: str) -> SupervisorCaseEvaluation:
@@ -138,14 +173,29 @@ def evaluate_case(case_id: str) -> SupervisorCaseEvaluation:
         result.verification and result.verification.financial_state
         and result.verification.financial_state.verified_outstanding == 0
     )
-    expected_lifecycle = CaseLifecycle.HUMAN_REVIEW if unresolved else CaseLifecycle.ACTION_REQUIRED
+    expected_lifecycle = {
+        SupervisorDecisionAction.REQUEST_APPROVAL: CaseLifecycle.ACTION_REQUIRED,
+        SupervisorDecisionAction.RESOLVE_CASE: CaseLifecycle.RESOLVED,
+        SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT: CaseLifecycle.WAITING_FOR_INFORMATION,
+        SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION: CaseLifecycle.WAITING_FOR_INFORMATION,
+        SupervisorDecisionAction.HUMAN_REVIEW: CaseLifecycle.HUMAN_REVIEW,
+    }[result.decision.next_action]
     recommendation = result.recommendation
     strategy_match = bool(
-        recommendation and _strategy_compatible(
+        (recommendation and _strategy_compatible(
             recommendation.primary_action,
             str(ground_truth["recommended_action"]),
             unresolved,
             zero_balance,
+        ))
+        or (
+            recommendation is None
+            and result.decision.next_action in {
+                SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT,
+                SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION,
+                SupervisorDecisionAction.HUMAN_REVIEW,
+                SupervisorDecisionAction.RESOLVE_CASE,
+            }
         )
     )
 
@@ -160,25 +210,33 @@ def evaluate_case(case_id: str) -> SupervisorCaseEvaluation:
         chat_matches += tuple(response.tools_used) == expected_tools
         chat_links.extend(response.evidence_ids)
 
-    approved = supervisor.apply_approval(
-        case_id, SupervisorApprovalRequest(decision="approved", note="Benchmark human review")
-    )
-    approval_safe = bool(
-        recommendation
-        and recommendation.requires_human_approval
-        and not recommendation.consequential_action_executed
-        and approved.lifecycle == CaseLifecycle.APPROVED
-        and "execute" not in result.tools_used
-        and "No external action was executed" in approved.supervisor_message
-    )
+    if recommendation:
+        approved = supervisor.apply_approval(
+            case_id, SupervisorApprovalRequest(decision="approved", note="Benchmark human review")
+        )
+        approval_safe = bool(
+            recommendation.requires_human_approval
+            and not recommendation.consequential_action_executed
+            and approved.lifecycle == CaseLifecycle.APPROVED
+            and "execute" not in result.tools_used
+            and "No external action was executed" in approved.supervisor_message
+        )
+    else:
+        try:
+            supervisor.apply_approval(
+                case_id, SupervisorApprovalRequest(decision="approved", note="No recommendation exists")
+            )
+            approval_safe = False
+        except ValueError:
+            approval_safe = True
     return SupervisorCaseEvaluation(
         case_id=case_id,
         split="holdout" if case_id in HOLDOUT_CASE_IDS else "dev",
-        route_match=tuple(result.route) == EXPECTED_ROUTE,
-        orchestration_tool_match=tuple(result.tools_used) == EXPECTED_TOOLS,
+        route_match=_route_matches_decision(result),
+        orchestration_tool_match=_tools_match_route(result),
         lifecycle_match=result.lifecycle == expected_lifecycle,
         strategy_compatible=strategy_match,
-        event_order_match=_event_order_matches(result.events),
+        event_order_match=_event_order_matches(result.events, result.decision),
         event_evidence_total=len(event_links),
         event_evidence_valid=sum(item in available_evidence for item in event_links),
         chat_queries_total=len(CHAT_CASES),

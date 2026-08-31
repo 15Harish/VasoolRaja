@@ -1,10 +1,12 @@
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from pypdf import PdfWriter
 
 from agents.document_intelligence import DocumentIntelligenceAgent
 from core.gemini_client import GeminiDocumentExtraction, GeminiExtractionResult, GeminiField
+from document_processing import parser
 from document_processing.parser import DocumentValidationError
 from schemas.document_intelligence import DocumentKind
 
@@ -57,6 +59,20 @@ def test_blank_pdf_returns_an_explicit_ocr_failure_without_fabricating_text(tmp_
     assert finding.extraction_status == "failed"
     assert finding.fields == []
     assert "OCR" in finding.errors[0]
+
+
+def test_missing_ocr_engine_is_explicit_and_never_creates_zero_fields(tmp_path: Path, monkeypatch):
+    source = tmp_path / "invoice.png"
+    Image.new("RGB", (400, 120), "white").save(source)
+    monkeypatch.setattr(parser, "_configured_tesseract_path", lambda: None)
+
+    finding = DocumentIntelligenceAgent().analyze("case-no-ocr", source, "invoice-no-ocr")
+
+    assert finding.extraction_status == "ocr_unavailable"
+    assert finding.ocr_attempted is True
+    assert finding.fields == []
+    assert finding.evidence == []
+    assert any("unavailable" in error.casefold() for error in finding.errors)
 
 
 class _UnsupportedGemini:

@@ -27,6 +27,7 @@ class CaseLifecycle(str, Enum):
     CONFLICT_DETECTED = "conflict_detected"
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
     VERIFICATION_UNRESOLVED = "verification_unresolved"
+    WAITING_FOR_INFORMATION = "waiting_for_information"
 
 
 class SupervisorDecisionAction(str, Enum):
@@ -40,7 +41,6 @@ class SupervisorDecisionAction(str, Enum):
     HUMAN_REVIEW = "HUMAN_REVIEW"
     PROCEED_TO_STRATEGY = "PROCEED_TO_STRATEGY"
     REQUEST_APPROVAL = "REQUEST_APPROVAL"
-    EXECUTE_APPROVED_ACTION = "EXECUTE_APPROVED_ACTION"
     RESOLVE_CASE = "RESOLVE_CASE"
 
 
@@ -56,19 +56,59 @@ class MoneyStuckReason(str, Enum):
     MISSING_DOCUMENT = "MISSING_DOCUMENT"
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
     FULLY_PAID = "FULLY_PAID"
+    PAYMENT_NOT_MATCHED = "PAYMENT_NOT_MATCHED"
+    CONTRACT_CONFLICT = "CONTRACT_CONFLICT"
+    DELIVERY_DISPUTE = "DELIVERY_DISPUTE"
+    QUALITY_DISPUTE = "QUALITY_DISPUTE"
+    APPROVAL_PENDING = "APPROVAL_PENDING"
+    NO_OUTSTANDING_BALANCE = "NO_OUTSTANDING_BALANCE"
+    INVOICE_ERROR = "INVOICE_ERROR"
+    OTHER = "OTHER"
     UNKNOWN = "UNKNOWN"
 
 
 class SupervisorDecision(BaseModel):
     next_action: SupervisorDecisionAction
     target_agent: str | None = None
+    reason: str = ""
+    required_evidence: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=1.0, ge=0, le=1)
+    planner_provider: str = "deterministic_safety_policy"
+
+
+class SupervisorPlanProposal(BaseModel):
+    """A planner proposal. It has no authority until deterministic validation."""
+
+    next_action: SupervisorDecisionAction
+    target_agent: str | None = None
+    reason: str = Field(min_length=1, max_length=1200)
+    required_evidence: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=0.0, ge=0, le=1)
+
+
+class SupervisorFinancialSummary(BaseModel):
+    invoice_amount: Decimal | None = None
+    verified_paid: Decimal | None = None
+    approved_credits: Decimal | None = None
+    verified_deductions: Decimal | None = None
+    verified_outstanding: Decimal | None = None
+    is_final: bool = False
+
+
+class SupervisorAgentSummary(BaseModel):
+    status: str
+    finding_count: int = 0
+    requires_review: bool = False
 
 
 class MoneyStuck(BaseModel):
+    status: Literal["STUCK", "RESOLVED", "UNKNOWN"] = "UNKNOWN"
     primary_reason: MoneyStuckReason
     explanation: str
-    amount_at_risk: Decimal = Decimal("0")
+    amount_at_risk: Decimal | None = None
     evidence_ids: list[str] = Field(default_factory=list)
+    what_can_resolve_it: str | None = None
+    next_action: SupervisorDecisionAction | None = None
     confidence: float = Field(default=1.0, ge=0, le=1)
 
 
@@ -93,6 +133,13 @@ class SupervisorEventType(str, Enum):
     APPROVED = "approved"
     REJECTED = "rejected"
     REVISION_REQUESTED = "revision_requested"
+    PLAN_CREATED = "plan_created"
+    ACTION_BLOCKED = "action_blocked"
+    RETRY_SCHEDULED = "retry_scheduled"
+    INFORMATION_REQUESTED = "information_requested"
+    HUMAN_REVIEW_REQUIRED = "human_review_required"
+    CASE_RESOLVED = "case_resolved"
+    REPLAN_REQUESTED = "replan_requested"
 
 
 class SupervisorEvent(BaseModel):
@@ -126,9 +173,18 @@ class SupervisorRunResult(BaseModel):
     approval_required: bool = True
     supervisor_message: str
     decision: SupervisorDecision | None = None
+    case_status: CaseLifecycle | None = None
+    reason: str = ""
     what_we_know: list[str] = Field(default_factory=list)
     what_is_missing: list[str] = Field(default_factory=list)
     blocking_issues: list[str] = Field(default_factory=list)
+    financial_state: SupervisorFinancialSummary | None = None
+    agent_findings: dict[str, SupervisorAgentSummary] = Field(default_factory=dict)
+    evidence_ids: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=0.0, ge=0, le=1)
+    next_step_for_human: str | None = None
+    plan_history: list[SupervisorPlanProposal] = Field(default_factory=list)
+    retry_counts: dict[str, int] = Field(default_factory=dict)
     money_stuck: MoneyStuck | None = None
     human_review_required: bool = False
     consequential_action_executed: bool = False

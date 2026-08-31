@@ -13,13 +13,14 @@ from pathlib import Path
 
 from agents.document_intelligence import DocumentIntelligenceAgent
 from schemas.document_intelligence import DocumentFinding
+from services.demo import active_case_directories
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATASET_ROOT = PROJECT_ROOT / "demo_data" / "source" / "RecoverOS_Dataset" / "cases"
 HOLDOUT_CASE_IDS = ("REC-2007", "REC-2009")
 DEV_CASE_IDS = tuple(
-    case_id for case_id in sorted(path.name for path in DATASET_ROOT.iterdir() if path.is_dir())
+    case_id for case_id in (path.name for path in active_case_directories(DATASET_ROOT))
     if case_id not in HOLDOUT_CASE_IDS
 )
 EVALUATOR_ONLY_FILENAMES = {"ground_truth.json"}

@@ -27,5 +27,5 @@ Implemented controls:
 
 Current limitations:
 
-- Authentication, Supabase RLS, malware scanning, encryption-at-rest controls, and Supabase Storage are not yet implemented in this local phase.
+- Authentication, malware scanning, and managed encryption-at-rest controls are not implemented in this local phase.
 - PyMuPDF’s native DLL does not load in the current Windows environment. Selectable-text PDFs use the tested `pypdf` fallback, while `pypdfium2` renders image-only PDFs for installed Tesseract OCR. If parsing or OCR still fails, the API returns an explicit failure rather than fabricated text.

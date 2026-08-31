@@ -14,10 +14,10 @@ const API = 'http://localhost:8000/api/v1';
 // ── Domain types ─────────────────────────────────────────────────────────────
 type CaseItem = {case_id: string; customer: string; customer_email?: string | null; customer_phone?: string | null; documents?: unknown[]};
 type AttentionCase = {
-  case_id: string; customer: string; lifecycle: string; outstanding: number;
+  case_id: string; customer: string; lifecycle: string; outstanding: number | null;
   days_overdue: number; risk: string; attention_reason: string; issue_count: number;
   evidence_health: number; verification_status: string; recommended_action?: string;
-  what_to_do?: string;
+  what_to_do?: string; analysis_status?: string;
 };
 type Summary = {
   total_cases: number; attention_cases: number; healthy_cases: number;
@@ -53,6 +53,14 @@ type EvidenceClaim = {claim_id: string; claim: string; status: string; evidence_
 type EvidenceFinding = {statistics: Record<string, number|Record<string, number>>; findings: EvidenceClaim[]; confidence: number; requires_review: boolean};
 type DatasetAnalysis = {total_cases: number; completed_cases: number; failed_cases: number; analysis_complete: boolean; errors: string[]};
 type EvidenceCitation = {evidence_id: string; document_name: string; extracted_text: string; row?: number; page?: number; section?: string; confidence: number};
+type DocumentItem = {
+  id: string; name: string; size: number;
+  metadata?: {source?: string; corpus?: string; relative_path?: string; mime_type?: string};
+};
+type DocumentPreview = {
+  document_type: string; extraction_status: string; extraction_method: string;
+  evidence: EvidenceCitation[]; missing_fields: string[];
+};
 type PaymentDisposition = {
   payment_id: string; decision: string; recorded_amount: number; applied_amount: number;
   payment_date?: string; invoice_reference?: string; bank_reference?: string;
@@ -80,7 +88,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {const body = await response.json().catch(() => ({})); throw new Error(body.detail || `Request failed (${response.status})`)}
   return response.json();
 }
-const money = (value?: number|string) => value == null ? '—' : new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0}).format(Number(value));
+const money = (value?: number|string|null) => value == null ? '—' : new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0}).format(Number(value));
 const pct = (value?: number) => `${Math.round((value || 0) * (value != null && value <= 1 ? 100 : 1))}%`;
 const title = (value?: string) => (value || 'Not available').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
@@ -170,7 +178,7 @@ function Shell({page, setPage, children}: {page: string; setPage: (v: string) =>
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="Back to VasoolRaja home"><div>VR</div><span><b>Vasool Raja</b><small>Recovery intelligence</small></span></a>
+        <a className="brand" href="/" aria-label="Back to VasoolRaja home"><div className="brand-mark" aria-hidden="true"><i>V</i><i>R</i></div><span><b>Vasool Raja</b><small>Recovery intelligence</small></span></a>
         <nav>
           <a className={page === '/dashboard' ? 'active' : ''} href="#/dashboard" onClick={nav('/dashboard')}><Icon name="dashboard"/>Dashboard</a>
           <a className={page === '/cases' ? 'active' : ''} href="#/cases" onClick={nav('/cases')}><Icon name="cases"/>All Cases</a>
@@ -187,7 +195,7 @@ function Shell({page, setPage, children}: {page: string; setPage: (v: string) =>
       </aside>
       <div className="page">
         <header className="topbar">
-          <span className="crumb">Recovery command center</span>
+          <span className="crumb">Receivables workspace</span>
           <div className="top-actions">
             <span className="live"><i/>Live</span>
             <div className="avatar">AR</div>
@@ -259,7 +267,7 @@ function Dashboard({refreshToken, onOpenCase}: {refreshToken: number; onOpenCase
   return (
     <main className="content">
       <PageHead
-        eyebrow="Command center"
+        eyebrow="Portfolio"
         heading="Receivables requiring attention"
         sub="These cases need your attention because of payment issues, missing evidence, disputes or recovery risk."
       />
@@ -376,21 +384,21 @@ function AllCases({cases, onOpenCase}: {cases: CaseItem[]; onOpenCase: (id: stri
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'All' | CaseHealth>('All');
   const [attentionIds, setAttentionIds] = useState<Set<string>>(new Set());
-  const [verificationMap, setVerificationMap] = useState<Record<string, {status: string; lifecycle: string; invoice: number; outstanding: number}>>({});
+  const [verificationMap, setVerificationMap] = useState<Record<string, {status: string; lifecycle: string; analysisStatus?: string; invoice: number | null; outstanding: number | null}>>({});
 
   useEffect(() => {
     api<AttentionCase[]>('/dashboard/attention').then(data => {
       setAttentionIds(new Set(data.map(i => i.case_id)));
-      const map: Record<string, {status: string; lifecycle: string; invoice: number; outstanding: number}> = {};
-      data.forEach(i => {map[i.case_id] = {status: i.verification_status, lifecycle: i.lifecycle, invoice: i.outstanding, outstanding: i.outstanding}});
+      const map: Record<string, {status: string; lifecycle: string; analysisStatus?: string; invoice: number | null; outstanding: number | null}> = {};
+      data.forEach(i => {map[i.case_id] = {status: i.verification_status, lifecycle: i.lifecycle, analysisStatus: i.analysis_status, invoice: i.outstanding, outstanding: i.outstanding}});
       setVerificationMap(map);
     }).catch(() => {});
   }, []);
 
   const withHealth = useMemo(() => cases.map(c => {
     const info = verificationMap[c.case_id];
-    const health = caseHealthFromStatus(info?.status || 'not_run', attentionIds.has(c.case_id), info?.lifecycle || 'new');
-    return {...c, health, outstanding: info?.outstanding || 0};
+    const health = caseHealthFromStatus(info?.status || 'not_run', attentionIds.has(c.case_id), info?.lifecycle || 'new', info?.analysisStatus);
+    return {...c, health, outstanding: info?.outstanding ?? null};
   }), [cases, attentionIds, verificationMap]);
 
   const visible = useMemo(() => withHealth.filter(i => {
@@ -399,7 +407,7 @@ function AllCases({cases, onOpenCase}: {cases: CaseItem[]; onOpenCase: (id: stri
     return matchesQuery && matchesFilter;
   }), [withHealth, query, filter]);
 
-  const HEALTH_FILTERS: (CaseHealth | 'All')[] = ['All', 'Healthy', 'Needs Attention', 'Under Review', 'Resolved'];
+  const HEALTH_FILTERS: (CaseHealth | 'All')[] = ['All', 'Healthy', 'Needs Attention', 'Under Review', 'Extraction Failed', 'OCR Required', 'Resolved'];
 
   return (
     <main className="content">
@@ -554,7 +562,7 @@ function CaseWorkspace({caseId, customer, onRefresh}: {caseId: string; customer?
   const [evidence, setEvidence] = useState<EvidenceFinding | null>(null);
   const [payment, setPayment] = useState<PaymentFinding | null>(null);
   const [contract, setContract] = useState<ContractFinding | null>(null);
-  const [documents, setDocuments] = useState<{id: string; name: string; size: number}[]>([]);
+  const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [approvalBusy, setApprovalBusy] = useState(false);
   const [error, setError] = useState('');
@@ -566,7 +574,7 @@ function CaseWorkspace({caseId, customer, onRefresh}: {caseId: string; customer?
       api<EvidenceFinding>(`/cases/${caseId}/evidence/finding`),
       api<PaymentFinding>(`/cases/${caseId}/payments/finding`),
       api<ContractFinding>(`/cases/${caseId}/contracts/finding`),
-      api<{id: string; name: string; size: number}[]>(`/cases/${caseId}/documents`),
+      api<DocumentItem[]>(`/cases/${caseId}/documents`),
     ]);
     setRun(a.status === 'fulfilled' ? a.value : null);
     setEvidence(b.status === 'fulfilled' ? b.value : null);
@@ -628,7 +636,7 @@ function CaseWorkspace({caseId, customer, onRefresh}: {caseId: string; customer?
           {tab === 'evidence' && <EvidenceClaims evidence={evidence}/>}
           {tab === 'verification' && <VerificationPanel finding={run?.verification}/>}
           {tab === 'recommendation' && <RecommendationPanel recommendation={run?.recommendation} run={run} busy={approvalBusy} onDecision={decideRecommendation} onOpenTab={setTab}/>}
-          {tab === 'documents' && <DocumentsPanel documents={documents}/>}
+          {tab === 'documents' && <DocumentsPanel caseId={caseId} documents={documents}/>}
           {tab === 'ai supervisor' && <SupervisorChat caseId={caseId}/>}
         </article>
         <aside className="card compact-flow">
@@ -920,18 +928,64 @@ function ContractPanel({finding}: {finding: ContractFinding | null}) {
   );
 }
 
-function DocumentsPanel({documents}: {documents: {id: string; name: string; size: number}[]}) {
+function DocumentsPanel({caseId, documents}: {caseId: string; documents: DocumentItem[]}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<Record<string, DocumentPreview | null>>({});
+  const [loading, setLoading] = useState<string | null>(null);
+
+  const loadPreview = async (document: DocumentItem) => {
+    if (document.id in previews || loading === document.id) return;
+    setLoading(document.id);
+    try {
+      const finding = await api<DocumentPreview>(`/cases/${caseId}/documents/${encodeURIComponent(document.id)}/finding`);
+      setPreviews(current => ({...current, [document.id]: finding}));
+    } catch {
+      setPreviews(current => ({...current, [document.id]: null}));
+    } finally {
+      setLoading(current => current === document.id ? null : current);
+    }
+  };
+
   return (
     <>
       <CardHead title="Source documents" meta={`${documents.length} original files retained for this case`}/>
       <div className="document-list">
-        {documents.map(document => (
-          <article key={document.id}>
-            <span className="document-type">{document.name.split('.').pop()?.toUpperCase() || 'FILE'}</span>
-            <div><strong>{document.name}</strong><small>{document.id}</small></div>
-            <span>{document.size ? `${Math.max(1, Math.round(document.size / 1024))} KB` : '—'}</span>
-          </article>
-        ))}
+        {documents.map(document => {
+          const preview = previews[document.id];
+          const citation = preview?.evidence?.[0];
+          const pageCount = preview?.evidence?.reduce((maximum, item) => Math.max(maximum, item.page || 0), 0) || 0;
+          const contentUrl = `${API}/cases/${encodeURIComponent(caseId)}/documents/${encodeURIComponent(document.id)}/content`;
+          return (
+            <article
+              className={selected === document.id ? 'preview-open' : ''}
+              key={document.id}
+              onMouseEnter={() => void loadPreview(document)}
+            >
+              <button
+                className="document-summary"
+                type="button"
+                aria-expanded={selected === document.id}
+                onClick={() => {setSelected(selected === document.id ? null : document.id); void loadPreview(document)}}
+              >
+                <span className="document-type">{document.name.split('.').pop()?.toUpperCase() || 'FILE'}</span>
+                <span><strong>{document.name}</strong><small>Click or hover for a quick preview</small></span>
+                <span>{document.size ? `${Math.max(1, Math.round(document.size / 1024))} KB` : '—'}</span>
+              </button>
+              <div className="document-popover" role="dialog" aria-label={`${document.name} preview`}>
+                <div className="document-preview-head"><strong>{document.name}</strong><StatusBadge value={preview?.extraction_status || (loading === document.id ? 'loading' : 'metadata only')}/></div>
+                <dl>
+                  <div><dt>Type</dt><dd>{title(preview?.document_type || document.name.split('.').pop())}</dd></div>
+                  <div><dt>Source</dt><dd>{document.metadata?.source === 'supplied_dataset' ? 'Supplied case document' : 'Uploaded document'}</dd></div>
+                  <div><dt>Pages found</dt><dd>{pageCount || 'Not available'}</dd></div>
+                  <div><dt>Extraction</dt><dd>{translateStatus(preview?.extraction_status || 'Not analyzed')}</dd></div>
+                </dl>
+                <p>{citation?.extracted_text || (preview === null ? 'No extracted preview is available. You can still open the original document.' : 'Loading extracted text and citation details…')}</p>
+                {citation && <small>Citation {citation.evidence_id}{citation.page ? ` · page ${citation.page}` : citation.row ? ` · row ${citation.row}` : ''}</small>}
+                <a className="document-open" href={contentUrl} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open document</a>
+              </div>
+            </article>
+          );
+        })}
       </div>
       {!documents.length && <Empty>No source documents are attached.</Empty>}
     </>

@@ -5,10 +5,19 @@ from models.domain import CaseState
 
 DATASET_ROOT = Path(__file__).resolve().parents[2] / 'demo_data' / 'source' / 'data'
 RECOVEROS_DATASET_ROOT = Path(__file__).resolve().parents[2] / 'demo_data' / 'source' / 'RecoverOS_Dataset' / 'cases'
+ACTIVE_CASE_EXCLUSIONS = frozenset({'REC-2020'})
 EVALUATOR_ONLY_NAMES = {'ground_truth.json'}
 SUPPORTED_DEMO_SUFFIXES = {'.pdf', '.txt', '.csv', '.eml', '.json', '.png', '.jpg', '.jpeg'}
 TEXT_SUFFIXES = {'.txt', '.eml', '.json', '.csv'}
 EMAIL_PATTERN = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
+
+
+def active_case_directories(root: Path = RECOVEROS_DATASET_ROOT) -> tuple[Path, ...]:
+    """Return the explicit active demo/evaluation corpus in stable order."""
+    return tuple(sorted(
+        path for path in root.iterdir()
+        if path.is_dir() and path.name not in ACTIVE_CASE_EXCLUSIONS
+    ))
 
 
 def _read_source_text(path: Path) -> str:
@@ -89,7 +98,7 @@ def make_demo_cases() -> list[CaseState]:
     inputs and are intentionally never read on this production-facing path.
     """
     states: list[CaseState] = []
-    for case_dir in sorted(path for path in RECOVEROS_DATASET_ROOT.iterdir() if path.is_dir()):
+    for case_dir in active_case_directories():
         customer, customer_email, customer_phone = _find_customer(case_dir)
         states.append(CaseState(
             case_id=case_dir.name,

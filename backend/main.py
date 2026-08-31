@@ -7,6 +7,7 @@ from threading import Lock
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from starlette.responses import FileResponse
 
 from agents.document_intelligence import DocumentIntelligenceAgent
 from agents.contract_intelligence import ContractIntelligenceAgent
@@ -316,12 +317,24 @@ def documents(case_id: str) -> list[dict]:
     return get_case(case_id).documents
 
 
-@app.get("/api/v1/cases/{case_id}/documents/{document_id}/finding", response_model=DocumentFinding)
+@app.get("/api/v1/cases/{case_id}/documents/{document_id:path}/finding", response_model=DocumentFinding)
 def document_finding(case_id: str, document_id: str) -> DocumentFinding:
     get_case_document(get_case(case_id), document_id)
     if document_id not in DOCUMENT_FINDINGS:
         raise HTTPException(404, "Document has no completed extraction finding")
     return DOCUMENT_FINDINGS[document_id]
+
+
+@app.get("/api/v1/cases/{case_id}/documents/{document_id:path}/content", response_class=FileResponse)
+def document_content(case_id: str, document_id: str) -> FileResponse:
+    """Open a case-owned original through its manifest ID, never a client path."""
+    document = get_case_document(get_case(case_id), document_id)
+    try:
+        path = supervisor_agent.tools.resolve_case_document(case_id, document_id)
+    except (SupervisorToolError, ValueError) as exc:
+        raise HTTPException(404, str(exc)) from exc
+    mime_type = document.get("metadata", {}).get("mime_type")
+    return FileResponse(path, media_type=mime_type)
 
 
 @app.post("/api/v1/cases/{case_id}/payments/reconcile", response_model=PaymentFinding)

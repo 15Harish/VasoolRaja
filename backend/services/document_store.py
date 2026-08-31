@@ -1,7 +1,7 @@
 """Local development storage boundary for original uploaded files.
 
-Supabase Storage is not configured in this phase. This service preserves originals
-behind a generated storage key without exposing local paths through the API.
+This service preserves originals behind generated storage keys without exposing
+local paths through the API.
 """
 from __future__ import annotations
 

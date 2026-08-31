@@ -11,6 +11,6 @@
 
 Use `python -m uvicorn` through the virtual environment rather than a bare `uvicorn` command; this avoids a Windows PATH dependency.
 
-Original uploads are stored locally in `backend/var/uploads/` for this phase. Copying a service-role key into the frontend is never valid. Supabase is not yet wired into this runtime.
+Original uploads are stored locally in `backend/var/uploads/` for this local runtime. No storage service credentials are required.
 
-For local OCR, install Tesseract. The project will detect the standard Windows install path; set `TESSERACT_CMD` if you installed it elsewhere.
+The active 16-case demo corpus does not require OCR or Tesseract. OCR remains optional only for testing separate image-only uploads or the archived `REC-2020` stress fixture; when absent, the parser reports OCR as unavailable instead of fabricating text.

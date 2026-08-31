@@ -64,8 +64,11 @@ class DocumentFinding(BaseModel):
     document_name: str
     document_type: DocumentKind
     classification_confidence: float = Field(ge=0, le=1)
-    extraction_status: Literal["completed", "ocr_unavailable", "failed"]
+    extraction_status: Literal["completed", "partial", "ocr_required", "ocr_unavailable", "failed"]
     extraction_method: ExtractionMethod
+    ocr_attempted: bool = False
+    ocr_confidence: float | None = Field(default=None, ge=0, le=1)
+    unreadable_pages: list[int] = Field(default_factory=list)
     fields: list[ExtractedField] = Field(default_factory=list)
     evidence: list[EvidenceCitation] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)

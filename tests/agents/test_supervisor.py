@@ -1,13 +1,17 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 from agents.supervisor import SupervisorAgent
+from core.gemini_reasoner import GeminiReasoningResult
 from models.domain import CaseState
 from schemas.supervisor import (
     CaseLifecycle,
     SupervisorApprovalRequest,
+    SupervisorDecisionAction,
     SupervisorEventType,
     SupervisorRunRequest,
 )
+from services.supervisor_tools import SupervisorTools
 from services.store import (
     CASES,
     CASE_LIFECYCLES,
@@ -67,14 +71,16 @@ def run_case(case_id: str, **overrides):
 def test_langgraph_runs_real_specialists_in_conditional_order():
     _, result = run_case("REC-2001", days_overdue=85)
 
-    assert result.route == [
-        "document", "payment", "contract", "evidence", "assess_conflicts", "verification", "strategy", "finalize"
-    ]
-    assert result.tools_used == [
-        "get_case_state", "run_document_agent", "run_payment_agent", "run_contract_agent",
-        "run_evidence_agent", "get_conflicts", "run_verification_agent", "run_strategy_agent", "request_human_review",
-    ]
+    assert result.route[0] == "plan"
+    assert result.route.count("plan") >= 7
+    assert result.route.index("document") < result.route.index("payment") < result.route.index("contract")
+    assert result.route.index("contract") < result.route.index("evidence") < result.route.index("verification")
+    assert result.route.index("verification") < result.route.index("strategy")
+    assert result.route[-1] == "request_approval"
+    assert "run_document_agent" in result.tools_used
+    assert "run_verification_agent" in result.tools_used
     assert result.lifecycle == CaseLifecycle.ACTION_REQUIRED
+    assert result.decision.next_action == SupervisorDecisionAction.REQUEST_APPROVAL
     assert result.recommendation.primary_action.value == "payment_followup"
 
 
@@ -83,8 +89,8 @@ def test_second_run_reuses_completed_specialists_instead_of_fake_reruns():
 
     second = supervisor.run("REC-2001", SupervisorRunRequest(days_overdue=85))
 
-    assert first.route[0] == "document"
-    assert second.route == ["assess_conflicts", "finalize"]
+    assert first.route[0] == "plan"
+    assert second.route == ["plan", "request_approval"]
     assert "run_document_agent" not in second.tools_used
     assert "run_payment_agent" not in second.tools_used
 
@@ -102,20 +108,22 @@ def test_force_refresh_reruns_each_specialist_once():
     assert result.route.count("strategy") == 1
 
 
-def test_real_conflict_events_drive_unresolved_human_review():
+def test_payment_ambiguity_requests_confirmation_before_verification_or_strategy():
     _, result = run_case("REC-2008")
-    event_types = [event.event_type for event in result.events]
 
-    assert SupervisorEventType.CONFLICT_DETECTED in event_types
-    assert SupervisorEventType.VERIFICATION_UNRESOLVED in event_types
-    assert result.lifecycle == CaseLifecycle.HUMAN_REVIEW
-    assert result.recommendation.primary_action.value == "human_review"
+    assert result.decision.next_action == SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION
+    assert result.lifecycle == CaseLifecycle.WAITING_FOR_INFORMATION
+    assert result.verification is None
+    assert result.recommendation is None
+    assert result.route[-1] == "request_payment_confirmation"
 
 
 def test_missing_contract_event_is_derived_from_verification():
     _, result = run_case("REC-2009")
 
     assert result.verification.status.value == "insufficient_evidence"
+    assert result.decision.next_action == SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT
+    assert result.lifecycle == CaseLifecycle.WAITING_FOR_INFORMATION
     assert any(event.event_type == SupervisorEventType.MISSING_EVIDENCE for event in result.events)
 
 
@@ -161,12 +169,74 @@ def test_chat_can_show_clickable_evidence_identifiers():
 def test_evidence_agent_is_a_real_stage_before_verification():
     _, result = run_case("REC-2003")
 
-    assert result.route.index("evidence") < result.route.index("verification")
+    assert result.route.index("evidence") < result.route.index("reconcile_conflict")
     assert "run_evidence_agent" in result.tools_used
     assert EVIDENCE_FINDINGS["REC-2003"].findings
     event_types = [event.event_type for event in result.events]
     assert SupervisorEventType.EVIDENCE_AGENT_STARTED in event_types
     assert SupervisorEventType.EVIDENCE_AGENT_COMPLETED in event_types
+
+
+def test_routes_differ_by_actual_case_state_and_zero_balance_resolves():
+    _, ordinary = run_case("REC-2001")
+    _, ambiguous = run_case("REC-2008")
+    _, missing = run_case("REC-2009")
+    _, settled = run_case("REC-2011")
+
+    terminal_actions = {
+        ordinary.decision.next_action,
+        ambiguous.decision.next_action,
+        missing.decision.next_action,
+        settled.decision.next_action,
+    }
+    assert terminal_actions == {
+        SupervisorDecisionAction.REQUEST_APPROVAL,
+        SupervisorDecisionAction.REQUEST_PAYMENT_CONFIRMATION,
+        SupervisorDecisionAction.REQUEST_MISSING_DOCUMENT,
+        SupervisorDecisionAction.RESOLVE_CASE,
+    }
+    assert settled.lifecycle == CaseLifecycle.RESOLVED
+    assert settled.recommendation is None
+
+
+class _UnsafePlanner:
+    enabled = True
+
+    def reason(self, **_kwargs):
+        return GeminiReasoningResult(SimpleNamespace(
+            next_action="EXECUTE_PAYMENT",
+            target_agent=None,
+        ))
+
+
+def test_invalid_gemini_action_is_blocked_and_cannot_bypass_verification():
+    clear_workflow_stores()
+    register_case("REC-2001")
+    result = SupervisorAgent(planner=_UnsafePlanner()).run(
+        "REC-2001", SupervisorRunRequest(days_overdue=45)
+    )
+
+    assert result.route.index("verification") < result.route.index("strategy")
+    assert result.decision.next_action == SupervisorDecisionAction.REQUEST_APPROVAL
+    assert any(event.event_type == SupervisorEventType.ACTION_BLOCKED for event in result.events)
+    assert result.consequential_action_executed is False
+
+
+def test_agent_failures_retry_twice_then_stop_for_human_review():
+    clear_workflow_stores()
+    register_case("REC-2001")
+    tools = SupervisorTools()
+
+    def fail_document(*_args, **_kwargs):
+        raise RuntimeError("simulated extraction failure")
+
+    tools.run_document_agent = fail_document
+    result = SupervisorAgent(tools=tools).run("REC-2001", SupervisorRunRequest())
+
+    assert result.retry_counts["document_intelligence"] == 2
+    assert result.route.count("document_failed") == 3
+    assert result.decision.next_action == SupervisorDecisionAction.HUMAN_REVIEW
+    assert result.lifecycle == CaseLifecycle.HUMAN_REVIEW
 
 
 def test_chat_routes_contradiction_question_to_evidence_agent():
